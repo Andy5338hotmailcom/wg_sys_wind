@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓝牙</title>
+<style>
+    :root {
+        color-scheme: light;
+        --bt-text: #1b1b1b;
+        --bt-muted: rgba(0, 0, 0, 0.55);
+        --bt-faint: rgba(0, 0, 0, 0.36);
+        --bt-card: rgba(0, 0, 0, 0.05);
+        --bt-card-hover: rgba(0, 0, 0, 0.09);
+        --bt-card-active: rgba(0, 0, 0, 0.13);
+        --bt-accent: #0a64c8;
+        --bt-accent-soft: rgba(10, 100, 200, 0.12);
+        --bt-danger: #c42b1c;
+    }
+
+    :root[data-theme="b"] {
+        color-scheme: dark;
+        --bt-text: #f2f2f2;
+        --bt-muted: rgba(255, 255, 255, 0.6);
+        --bt-faint: rgba(255, 255, 255, 0.34);
+        --bt-card: rgba(255, 255, 255, 0.06);
+        --bt-card-hover: rgba(255, 255, 255, 0.11);
+        --bt-card-active: rgba(255, 255, 255, 0.16);
+        --bt-accent: #74b0ff;
+        --bt-accent-soft: rgba(116, 176, 255, 0.18);
+        --bt-danger: #ff99a2;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        height: 100%;
+        margin: 0;
+    }
+
+    body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 13px 14px 12px;
+        color: var(--bt-text);
+        font-family: "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+        background: transparent;
+        user-select: none;
+        overflow: hidden;
+    }
+
+    .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .head-title {
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: 0.2px;
+    }
+
+    .head-sub {
+        margin-top: 3px;
+        font-size: 11px;
+        color: var(--bt-muted);
+    }
+
+    .head-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+    }
+
+    .icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        color: var(--bt-text);
+        font-size: 15px;
+        line-height: 1;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .icon-btn:hover {
+        background: var(--bt-card-hover);
+    }
+
+    .icon-btn:active {
+        background: var(--bt-card-active);
+    }
+
+    .icon-btn[hidden] {
+        display: none;
+    }
+
+    .icon-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+        background: transparent;
+    }
+
+    .banner {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--bt-card);
+    }
+
+    .banner[hidden] {
+        display: none;
+    }
+
+    .banner-title {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .banner-detail {
+        margin-top: 3px;
+        font-size: 11px;
+        line-height: 1.55;
+        color: var(--bt-muted);
+        word-break: break-word;
+    }
+
+    .banner-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .banner-actions a,
+    .banner-actions button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border: 0;
+        border-radius: 6px;
+        color: var(--bt-text);
+        font-family: inherit;
+        font-size: 12px;
+        text-decoration: none;
+        background: var(--bt-card-hover);
+        cursor: pointer;
+    }
+
+    .banner-actions a:hover,
+    .banner-actions button:hover {
+        background: var(--bt-card-active);
+    }
+
+    .list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0 -4px;
+        padding: 0 4px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .list::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 4px;
+        background: var(--bt-faint);
+        background-clip: padding-box;
+    }
+
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 7px;
+    }
+
+    .row.paired {
+        background: var(--bt-card);
+    }
+
+    .row-icon {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--bt-muted);
+    }
+
+    .row-text {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .row-name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    .row-device {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tag {
+        flex: none;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 10px;
+        line-height: 1.5;
+        color: var(--bt-muted);
+        background: var(--bt-card-hover);
+    }
+
+    .row-meta {
+        margin-top: 2px;
+        font-size: 11px;
+        color: var(--bt-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .link-btn {
+        flex: none;
+        padding: 4px 9px;
+        border: 0;
+        border-radius: 6px;
+        color: var(--bt-text);
+        font-family: inherit;
+        font-size: 11px;
+        background: var(--bt-accent-soft);
+        cursor: pointer;
+    }
+
+    .link-btn:hover {
+        background: var(--bt-card-hover);
+    }
+
+    .link-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+
+    .note {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: center;
+        color: var(--bt-muted);
+        background: var(--bt-card);
+    }
+
+    .note[hidden] {
+        display: none;
+    }
+
+    .note.error {
+        color: var(--bt-danger);
+        background: transparent;
+    }
+
+    .spinner {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        border: 2px solid var(--bt-faint);
+        border-top-color: var(--bt-accent);
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .result {
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--bt-muted);
+        word-break: break-word;
+    }
+
+    .result[hidden] {
+        display: none;
+    }
+
+    .result.error {
+        color: var(--bt-danger);
+    }
+</style>
+</head>
+<body>
+    <div class="head">
+        <div>
+            <div class="head-title">蓝牙</div>
+            <div class="head-sub" id="headSub">设备连接</div>
+        </div>
+        <div class="head-actions">
+            <button class="icon-btn" id="scanBtn" type="button" title="扫描蓝牙设备" aria-label="扫描蓝牙设备" hidden>⟳</button>
+        </div>
+    </div>
+
+    <div class="banner" id="serviceBanner" hidden>
+        <div>
+            <div class="banner-title" id="bannerTitle">获取失败</div>
+            <div class="banner-detail" id="bannerDetail"></div>
+        </div>
+        <div class="banner-actions">
+            <a id="downloadBtn" href="apps/wg_connect/app/windows/0.3.1.exe" download="wg_connect_0.3.1.exe" hidden>下载服务</a>
+            <button id="recheckBtn" type="button">重新检测</button>
+        </div>
+    </div>
+
+    <div class="list" id="deviceList"></div>
+
+    <div class="note" id="note" hidden></div>
+    <div class="result" id="result" hidden></div>
+
+<script>
+    (function () {
+        "use strict";
+
+        var API = "http://127.0.0.1:8554";
+        var FETCH_FAIL_TEXT = "获取失败，你可能没有下载服务，或者版本过旧。";
+
+        var token = "";
+        var queue = Promise.resolve();
+        var capabilities = null;
+
+        var serviceOk = false;
+        var adapterAvailable = false;
+        var busy = false;
+        var devices = [];
+
+        var banner = document.getElementById("serviceBanner");
+        var bannerTitle = document.getElementById("bannerTitle");
+        var bannerDetail = document.getElementById("bannerDetail");
+        var downloadBtn = document.getElementById("downloadBtn");
+        var recheckBtn = document.getElementById("recheckBtn");
+        var scanBtn = document.getElementById("scanBtn");
+        var deviceList = document.getElementById("deviceList");
+        var note = document.getElementById("note");
+        var result = document.getElementById("result");
+        var headSub = document.getElementById("headSub");
+
+        // ---------- 请求层：一次性 token，失效后自动重取 ----------
+        function fetchJson(url, options, timeout) {
+            var sourceOptions = Object.assign({}, options || {});
+            var headers = new Headers(sourceOptions.headers || {});
+            if (url !== "/wg/ping" && token) headers.set("X-WG-Token", token);
+            sourceOptions.headers = headers;
+            sourceOptions.cache = "no-store";
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, timeout);
+            sourceOptions.signal = controller.signal;
+            return fetch(API + url, sourceOptions).then(function (response) {
+                clearTimeout(timer);
+                return response.json().then(function (body) {
+                    return { response: response, body: body };
+                });
+            }).catch(function (error) {
+                clearTimeout(timer);
+                throw error;
+            });
+        }
+
+        function request(url, options, timeout) {
+            var sourceOptions = Object.assign({}, options || {});
+            function send(retried) {
+                return fetchJson(url, sourceOptions, timeout).then(function (response) {
+                    var res = response.response;
+                    var body = response.body || {};
+                    token = res.headers.get("X-WG-Token") || token;
+                    if (!res.ok && body.error === "token_invalid" && !retried && url !== "/wg/ping") {
+                        return fetchJson("/wg/ping", {}, 2000).then(function (ping) {
+                            token = ping.response.headers.get("X-WG-Token") || token;
+                            if (!ping.response.ok || ping.body.ok !== true) throw new Error("本地服务未响应。");
+                            return send(true);
+                        });
+                    }
+                    if (!res.ok) {
+                        var error = new Error(body.message || "请求失败。");
+                        error.code = body.error;
+                        throw error;
+                    }
+                    return body;
+                });
+            }
+            var task = queue.then(function () { return send(false); });
+            queue = task.then(function () {}, function () {});
+            return task;
+        }
+
+        function postJson(url, data, timeout) {
+            return request(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            }, timeout);
+        }
+
+        function probe(force) {
+            if (!force && capabilities) return Promise.resolve(capabilities);
+            capabilities = null;
+            return request("/wg/ping", {}, 2000).then(function (data) {
+                var caps = Array.isArray(data.caps) ? data.caps : [];
+                capabilities = { ok: data.ok === true, caps: caps };
+                return capabilities;
+            }).catch(function () {
+                capabilities = null;
+                return { ok: false, caps: [] };
+            });
+        }
+
+        // ---------- 渲染 ----------
+        function setBanner(show, title, detail, withDownload) {
+            banner.hidden = !show;
+            if (!show) return;
+            bannerTitle.textContent = title || "获取失败";
+            bannerDetail.textContent = detail || "";
+            downloadBtn.hidden = !withDownload;
+        }
+
+        function showFetchFail(detail) {
+            setBanner(true, "获取失败", detail ? FETCH_FAIL_TEXT + "（" + detail + "）" : FETCH_FAIL_TEXT, true);
+        }
+
+        function setNote(text, options) {
+            var opts = options || {};
+            note.hidden = !text;
+            note.textContent = "";
+            note.classList.toggle("error", !!opts.error);
+            if (!text) return;
+            if (opts.loading) note.appendChild(document.createElement("span")).className = "spinner";
+            note.appendChild(document.createTextNode(text));
+        }
+
+        function setResult(text, isError) {
+            result.hidden = !text;
+            result.textContent = text || "";
+            result.classList.toggle("error", !!isError);
+        }
+
+        function deviceIcon() {
+            var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("class", "row-icon");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "1.7");
+            svg.setAttribute("stroke-linecap", "round");
+            svg.setAttribute("aria-hidden", "true");
+            ["M12 2.6v18.8", "M12 3.2l6.4 4.9-12.8 8.6", "M12 20.8l6.4-4.9-12.8-8.6"].forEach(function (d) {
+                var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", d);
+                svg.appendChild(path);
+            });
+            return svg;
+        }
+
+        function renderScanButton() {
+            scanBtn.hidden = !(serviceOk && adapterAvailable);
+            scanBtn.disabled = busy;
+        }
+
+        function renderList() {
+            deviceList.textContent = "";
+            devices.forEach(function (device) {
+                var row = document.createElement("div");
+                row.className = "row";
+                row.classList.toggle("paired", !!device.paired);
+                row.appendChild(deviceIcon());
+
+                var text = document.createElement("div");
+                text.className = "row-text";
+                var nameLine = document.createElement("div");
+                nameLine.className = "row-name";
+                var name = document.createElement("span");
+                name.className = "row-device";
+                name.textContent = device.name || device.address;
+                nameLine.appendChild(name);
+                if (device.paired) {
+                    var tag = document.createElement("span");
+                    tag.className = "tag";
+                    tag.textContent = "已配对";
+                    nameLine.appendChild(tag);
+                }
+                text.appendChild(nameLine);
+                var meta = document.createElement("div");
+                meta.className = "row-meta";
+                meta.textContent = device.address + (device.remembered ? " · 已记住" : "");
+                text.appendChild(meta);
+                row.appendChild(text);
+
+                var button = document.createElement("button");
+                button.type = "button";
+                button.className = "link-btn";
+                button.textContent = device.paired ? "取消配对" : "配对";
+                button.disabled = busy;
+                button.addEventListener("click", function () {
+                    if (device.paired) unpair(device);
+                    else pair(device);
+                });
+                row.appendChild(button);
+                deviceList.appendChild(row);
+            });
+
+            var emptyText = "";
+            if (serviceOk && !adapterAvailable) emptyText = "未检测到蓝牙适配器。";
+            else if (!serviceOk) emptyText = "";
+            else if (devices.length === 0) emptyText = "没有发现蓝牙设备，点右上角扫描试试。";
+            if (emptyText) setNote(emptyText, {});
+            else if (!busy) setNote("");
+        }
+
+        // ---------- 流程 ----------
+        function loadDevices() {
+            busy = true;
+            renderScanButton();
+            setNote("正在读取已配对设备…", { loading: true });
+            return request("/wg/bluetooth/devices", { method: "GET" }, 8000).then(function (data) {
+                devices = Array.isArray(data.devices) ? data.devices : [];
+                busy = false;
+                renderScanButton();
+                renderList();
+            }).catch(function (error) {
+                busy = false;
+                devices = [];
+                renderScanButton();
+                renderList();
+                showFetchFail(error && error.message ? error.message : "");
+                setNote("");
+            });
+        }
+
+        function scan() {
+            if (busy) return Promise.resolve();
+            busy = true;
+            renderScanButton();
+            setNote("正在扫描蓝牙设备…可能需要十几秒。", { loading: true });
+            deviceList.textContent = "";
+            return request("/wg/bluetooth/scan", { method: "GET" }, 25000).then(function (data) {
+                devices = Array.isArray(data.devices) ? data.devices : [];
+                busy = false;
+                renderScanButton();
+                renderList();
+                setResult(devices.length ? "扫描完成，共 " + devices.length + " 个设备。" : "", false);
+            }).catch(function (error) {
+                busy = false;
+                renderScanButton();
+                showFetchFail(error && error.message ? error.message : "");
+                setNote("");
+            });
+        }
+
+        function pair(device) {
+            if (busy) return Promise.resolve();
+            busy = true;
+            renderScanButton();
+            renderList();
+            setResult("正在配对 " + (device.name || device.address) + "…", false);
+            return postJson("/wg/bluetooth/pair", { address: device.address }, 25000).then(function () {
+                busy = false;
+                return loadDevices().then(function () {
+                    setResult("已配对 " + (device.name || device.address) + "。", false);
+                });
+            }).catch(function (error) {
+                busy = false;
+                renderScanButton();
+                renderList();
+                setResult(error.message || "配对失败。", true);
+            });
+        }
+
+        function unpair(device) {
+            if (busy) return Promise.resolve();
+            busy = true;
+            renderScanButton();
+            renderList();
+            setResult("正在取消配对…", false);
+            return postJson("/wg/bluetooth/unpair", { address: device.address }, 15000).then(function () {
+                busy = false;
+                return loadDevices().then(function () {
+                    setResult("已取消配对 " + (device.name || device.address) + "。", false);
+                });
+            }).catch(function (error) {
+                busy = false;
+                renderScanButton();
+                renderList();
+                setResult(error.message || "取消配对失败。", true);
+            });
+        }
+
+        function unavailable() {
+            serviceOk = false;
+            adapterAvailable = false;
+            busy = false;
+            devices = [];
+            deviceList.textContent = "";
+            headSub.textContent = "设备连接";
+            setNote("");
+            setResult("");
+            showFetchFail();
+            renderScanButton();
+        }
+
+        function loadStatus() {
+            busy = true;
+            renderScanButton();
+            setNote("正在读取蓝牙状态…", { loading: true });
+            return request("/wg/bluetooth/status", { method: "GET" }, 6000).then(function (status) {
+                adapterAvailable = status.available === true;
+                busy = false;
+                renderScanButton();
+                headSub.textContent = adapterAvailable ? "设备连接" : "未检测到适配器";
+                if (!adapterAvailable) {
+                    devices = [];
+                    renderList();
+                    setNote("未检测到蓝牙适配器。", { error: true });
+                    return;
+                }
+                return loadDevices();
+            }).catch(function (error) {
+                busy = false;
+                adapterAvailable = false;
+                renderScanButton();
+                showFetchFail(error && error.message ? error.message : "");
+                setNote("");
+            });
+        }
+
+        function bootstrap(force) {
+            setNote("正在连接本地服务…", { loading: true });
+            return probe(force).then(function (data) {
+                if (!data.ok) {
+                    unavailable();
+                    return;
+                }
+                if (data.caps.indexOf("bluetooth") === -1) {
+                    serviceOk = false;
+                    adapterAvailable = false;
+                    devices = [];
+                    deviceList.textContent = "";
+                    setNote("");
+                    showFetchFail("当前服务版本没有蓝牙接口");
+                    renderScanButton();
+                    return;
+                }
+                serviceOk = true;
+                setBanner(false);
+                headSub.textContent = "正在读取…";
+                return loadStatus();
+            });
+        }
+
+        // ---------- 事件 ----------
+        scanBtn.addEventListener("click", function () {
+            if (busy || !serviceOk || !adapterAvailable) return;
+            scan();
+        });
+        recheckBtn.addEventListener("click", function () {
+            if (busy) return;
+            recheckBtn.disabled = true;
+            setResult("");
+            bootstrap(true).then(function () {
+                recheckBtn.disabled = false;
+            });
+        });
+
+        window.addEventListener("message", function (event) {
+            var data = event.data;
+            if (!data || typeof data !== "object") return;
+            if (data.type === "theme-change") {
+                document.documentElement.setAttribute("data-theme", data.theme === "b" ? "b" : "w");
+                return;
+            }
+            if (data.type === "bluetooth-refresh") {
+                if (serviceOk && !busy && adapterAvailable) loadDevices();
+            }
+        });
+
+        try {
+            var saved = localStorage.getItem("WG_color");
+            if (saved === "b") document.documentElement.setAttribute("data-theme", "b");
+        } catch (error) { /* 本地存储不可用时忽略 */ }
+
+        bootstrap(false);
+    })();
+</script>
+</body>
+</html>

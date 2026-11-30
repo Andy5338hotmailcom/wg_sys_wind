@@ -1,0 +1,515 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 32px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f8fafc;
+    font-family: "Microsoft YaHei", system-ui, sans-serif;
+    background:
+        linear-gradient(rgba(7, 18, 38, 0.58), rgba(7, 18, 38, 0.72)),
+        url("../wallpaper/wildgoose/bg.jpg") center/cover no-repeat fixed;
+}
+
+.setup-shell {
+    width: min(100%, 680px);
+}
+
+.setup-header {
+    position: fixed;
+    top: clamp(20px, 4vh, 36px);
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    transform: translateX(-50%);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.setup-header h1 {
+    margin: 0;
+    font-size: clamp(32px, 6vw, 46px);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+}
+
+.setup-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.setup-card {
+    padding: clamp(24px, 5vw, 40px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    background: rgba(15, 29, 52, 0.72);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.setup-card-centered {
+    text-align: center;
+}
+
+.step-label {
+    margin: 0 0 10px;
+    color: #a9c8ee;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+}
+
+.setup-card h2 {
+    margin: 0;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 500;
+}
+
+.intro {
+    margin: 12px 0 28px;
+    color: rgba(240, 246, 255, 0.78);
+    line-height: 1.7;
+}
+
+.form-fields {
+    display: grid;
+    gap: 20px;
+}
+
+.field {
+    display: grid;
+    gap: 9px;
+    color: #edf5ff;
+    font-size: 15px;
+}
+
+.field select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 9px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.94);
+    color: #17243a;
+    font: inherit;
+}
+
+.field select:focus-visible,
+.button:focus-visible,
+.terms-accept input:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.actions-split {
+    justify-content: space-between;
+}
+
+.button {
+    min-height: 46px;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+}
+
+.button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.button-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.button-primary:hover:not(:disabled) {
+    background: #2563eb;
+}
+
+.button-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.button-secondary {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.button-secondary:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.terms {
+    max-height: min(38vh, 300px);
+    margin-top: 22px;
+    padding: 18px;
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.16);
+    color: rgba(245, 248, 255, 0.88);
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.terms h3 {
+    margin: 0 0 12px;
+    color: white;
+    font-size: 17px;
+}
+
+.terms p {
+    margin: 0 0 12px;
+}
+
+.setup-shell-install {
+    width: min(100%, 820px);
+    margin-top: 76px;
+}
+
+.setup-card-install {
+    padding: clamp(22px, 4vw, 36px);
+}
+
+.install-stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.install-step {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    color: rgba(240, 246, 255, 0.72);
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.install-step-number {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.install-step-active .install-step-number {
+    background: #3b82f6;
+}
+
+.install-step-line {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.install-step-line span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #3b82f6;
+    transition: width 0.5s ease;
+}
+
+.install-step-line-complete span {
+    width: 100%;
+}
+
+.install-step-content {
+    min-height: 250px;
+}
+
+.install-step-content.step {
+    display: none;
+}
+
+.install-step-content.step.active {
+    display: block;
+    animation: install-fade-in 0.35s ease;
+}
+
+@keyframes install-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.install-step-heading {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.install-step-heading h2 {
+    margin-bottom: 8px;
+}
+
+.install-step-heading p {
+    margin: 0;
+    color: rgba(240, 246, 255, 0.78);
+    line-height: 1.7;
+}
+
+.install-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.install-icon-success {
+    border-color: rgba(74, 222, 128, 0.45);
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+}
+
+.install-system-info {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.install-system-info h3 {
+    margin: 0;
+    color: #a9c8ee;
+    font-size: 16px;
+}
+
+.install-system-info dl {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    color: rgba(240, 246, 255, 0.82);
+    font-size: 14px;
+}
+
+.install-system-info dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.install-system-info dd {
+    margin: 0;
+    color: #f8fafc;
+    text-align: right;
+}
+
+.install-heading-compact {
+    margin-bottom: 16px;
+}
+
+.install-heading-compact h2 {
+    margin-bottom: 0;
+}
+
+.img-wrap {
+    position: relative;
+    width: 100%;
+    height: min(320px, 38vh);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.slide-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+}
+
+.slide-img.active {
+    z-index: 1;
+    opacity: 1;
+}
+
+.slide-caption {
+    min-height: 24px;
+    margin: 14px 0 0;
+    color: rgba(240, 246, 255, 0.82);
+    font-size: 14px;
+    text-align: center;
+}
+
+.install-status-text {
+    margin: 12px 0 0;
+    color: rgba(240, 246, 255, 0.72);
+    font-size: 14px;
+    text-align: center;
+}
+
+.install-progress {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.install-progress-track {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.install-progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    transition: width 0.5s ease-in-out;
+}
+
+.install-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: rgba(240, 246, 255, 0.64);
+    font-size: 12px;
+}
+
+.terms-accept {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    color: #edf5ff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.terms-accept input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #3b82f6;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 24px 14px;
+    }
+
+    .setup-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .actions .button {
+        padding: 0 16px;
+    }
+
+    .install-stepper {
+        gap: 6px;
+    }
+
+    .install-step {
+        font-size: 11px;
+    }
+
+    .install-step-line {
+        margin-bottom: 18px;
+    }
+
+    .install-system-info dl div {
+        display: grid;
+        gap: 3px;
+    }
+
+    .install-system-info dd {
+        text-align: left;
+    }
+}
+
+@media (max-height: 620px) {
+    body {
+        align-items: flex-start;
+    }
+
+    .setup-shell {
+        margin-top: 76px;
+    }
+
+    .terms {
+        max-height: 30vh;
+    }
+
+    .install-step-content {
+        min-height: 0;
+    }
+
+    .img-wrap,
+    .slide-caption {
+        display: none;
+    }
+}
+
+body.setup-body-install {
+    align-items: flex-start;
+}
+
+body.setup-body-update .setup-shell-install {
+    margin-top: 0;
+}
+
+body.setup-body-update .setup-header {
+    position: static;
+    margin: 0 auto 24px;
+    transform: none;
+}

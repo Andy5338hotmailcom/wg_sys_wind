@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <script src="../../wgui.js"></script>
+    <script src="lang.js"></script>
+    <title>软件注册表</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #111222;
+            color: #eaefff;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        h4 {
+            margin: 0 0 8px 0;
+            color: #ccd;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: #1a1b33;
+            color: #eef;
+            border: 1px solid #444466;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        input[type="text"] {
+            width: 100%;
+            background: #1a1b33;
+            color: #eef;
+            border: 1px solid #444466;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        .btn-row {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        button {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            background: #4a5aff;
+            color: white;
+            cursor: pointer;
+        }
+        button.danger {
+            background: #ff4a66;
+        }
+        button.gray {
+            background: #444466;
+        }
+        .tip {
+            color: #889;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 data-wg-i18n="regTitle">🧪 软件注册表编辑器</h2>
+    <p style="color:#aaa" data-wg-i18n="regSubtitle">保存后桌面壁纸立即生效。</p>
+
+    <!-- 1. 系统主题颜色 -->
+    <div class="section">
+        <h4 data-wg-i18n="themeTitle">🎨 系统主题颜色 (WG_color)</h4>
+        <select id="WG_color">
+            <option value="b" data-wg-i18n="themeOptBlack">黑色主题 (b)</option>
+            <option value="w" data-wg-i18n="themeOptWhite">白色主题 (w)</option>
+        </select>
+        <div class="btn-row">
+            <button onclick="saveThemeColor()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadThemeColor()" data-wg-i18n="btnLoad">📂 读取</button>
+        </div>
+        <div class="tip" data-wg-i18n="themeTip">值为 b（黑色主题）或 w（白色主题），保存后桌面和开始菜单立即切换。</div>
+    </div>
+
+    <!-- 2. 桌面壁纸 -->
+    <div class="section">
+        <h4 data-wg-i18n="wallpaperTitle">🖼️ 桌面壁纸 (WG_desktop_wallpaper)</h4>
+        <input type="text" id="WG_desktop_wallpaper" placeholder="./wallpaper/wildgoose/bg.jpg">
+        <label for="WG_desktop_wallpaper_time" data-wg-i18n="wallpaperIntervalLabel">切换间隔 (WG_desktop_wallpaper_time，秒)</label>
+        <input type="number" id="WG_desktop_wallpaper_time" min="1" step="1">
+        <div class="btn-row">
+            <button onclick="saveDesktopWallpaper()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadDesktopWallpaper()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="resetDesktopWallpaper()" data-wg-i18n="btnReset">↩️ 恢复默认</button>
+        </div>
+        <div class="tip" data-wg-i18n="wallpaperTip">单张壁纸沿用原格式；多张壁纸用逗号分隔，例如：./wallpaper/a.jpg, ./wallpaper/b.jpg。多张时按间隔轮播，只有一张时不切换。默认间隔为 60 秒，保存后立即生效。</div>
+    </div>
+
+    <!-- 3. 自定义应用列表 -->
+    <div class="section">
+        <h4 data-wg-i18n="appListTitle">📱 自定义应用列表 (app_list)</h4>
+        <textarea id="app_list"></textarea>
+        <div class="btn-row">
+            <button onclick="saveAppList()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadAppList()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearAppList()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="appListTip">格式：[{"id":"test","name":"测试","icon":"ico.svg","path":"test.html"}]</div>
+    </div>
+
+    <!-- 3. 开始菜单固定应用 (fixedApps) -->
+    <div class="section">
+        <h4 data-wg-i18n="pinnedTitle">📌 开始菜单固定应用 (fixedApps)</h4>
+        <textarea id="fixedApps"></textarea>
+        <div class="btn-row">
+            <button onclick="savePinned()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadPinned()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearPinned()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="pinnedTip">格式：["appstore","settings"]</div>
+    </div>
+
+    <!-- 4. 任务栏固定应用 fixedTaskbarApps 新增 -->
+    <div class="section">
+        <h4 data-wg-i18n="taskbarTitle">📎 任务栏固定应用 (fixedTaskbarApps)</h4>
+        <textarea id="fixedTaskbarApps"></textarea>
+        <div class="btn-row">
+            <button onclick="saveTaskbarPinned()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadTaskbarPinned()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearTaskbarPinned()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="taskbarTip">格式：["wgver","settings"] 仅存储应用id</div>
+    </div>
+
+    <!-- 5. 桌面图标应用 (desktopIcons) -->
+    <div class="section">
+        <h4 data-wg-i18n="desktopTitle">🖥️ 桌面图标应用 (desktopIcons)</h4>
+        <textarea id="desktopIcons"></textarea>
+        <div class="btn-row">
+            <button onclick="saveDesktop()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadDesktop()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearDesktop()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="desktopTip">格式：["appstore","settings"]</div>
+    </div>
+    <!-- 6. 系统语言 wg_lang -->
+    <div class="section">
+        <h4 data-wg-i18n="langTitle">🌐 系统语言 (wg_lang)</h4>
+        <select id="wg_lang">
+            <option value="zh-cn" data-wg-i18n="langOptZh">简体中文 (zh-cn)</option>
+            <option value="en-us" data-wg-i18n="langOptEn">English (en-us)</option>
+            <option value="en-xa" data-wg-i18n="langOptXa">en-XA（伪本地化测试）</option>
+        </select>
+        <div class="btn-row">
+            <button onclick="saveLang()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadLang()" data-wg-i18n="btnLoad">📂 读取</button>
+        </div>
+        <div class="tip" data-wg-i18n="langTip">值为 zh-cn（简体中文）、en-us（英文）或 en-xa（en-XA 伪本地化，暂时显示中文），保存后重启桌面生效。</div>
+    </div>
+
+    <!-- 7. 任务栏时钟 wg_taskbar_time -->
+    <div class="section">
+        <h4 data-wg-i18n="taskbarTimeTitle">🕒 任务栏时钟 (wg_taskbar_time)</h4>
+        <select id="wg_taskbar_time">
+            <option value="1" data-wg-i18n="taskbarTimeOptSeconds">显示秒</option>
+            <option value="0" data-wg-i18n="taskbarTimeOptNoSeconds">不显示秒</option>
+        </select>
+        <div class="btn-row">
+            <button onclick="saveTaskbarTime()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadTaskbarTime()" data-wg-i18n="btnLoad">📂 读取</button>
+        </div>
+        <div class="tip" data-wg-i18n="taskbarTimeTip">1 显示秒，0 不显示秒；其他值按显示秒处理。保存后立即生效。</div>
+    </div>
+</div>
+
+<script>
+    // 语言资源：文案全在 lang.js，这里只按键取值。
+    var WG_I18N = (function () {
+        var store = window.WG_LANG || {};
+        var lang = localStorage.getItem("wg_lang") || "zh-cn";
+        return store[lang] || store["zh-cn"] || {};
+    })();
+    function T(key) {
+        return WG_I18N[key] != null ? WG_I18N[key] : "";
+    }
+    document.querySelectorAll("[data-wg-i18n]").forEach(function (el) {
+        var key = el.getAttribute("data-wg-i18n");
+        if (WG_I18N[key] != null) el.textContent = WG_I18N[key];
+    });
+
+    // 系统主题颜色 WG_color
+    async function loadThemeColor() {
+        const theme = localStorage.getItem("WG_color");
+        const value = theme || "w";
+        if (value !== "b" && value !== "w") {
+            await WGUI.alert({ title: T("themeInvalidTitle"), message: T("themeInvalidCodeMsg"), type: "warning" });
+            return;
+        }
+        document.getElementById("WG_color").value = value;
+    }
+    async function saveThemeColor() {
+        const value = document.getElementById("WG_color").value;
+        if (value !== "b" && value !== "w") {
+            await WGUI.alert({ title: T("themeInvalidTitle"), message: T("themeInvalidValueMsg"), type: "warning" });
+            return;
+        }
+        localStorage.setItem("WG_color", value);
+        parent.postMessage({ action: "theme-change", theme: value }, "*");
+    }
+
+    // 桌面壁纸 WG_desktop_wallpaper
+    const DEFAULT_DESKTOP_WALLPAPER = "./wallpaper/wildgoose/bg.jpg";
+    const DEFAULT_DESKTOP_WALLPAPER_TIME = 60;
+    function loadDesktopWallpaper() {
+        document.getElementById("WG_desktop_wallpaper").value =
+            localStorage.getItem("WG_desktop_wallpaper") || DEFAULT_DESKTOP_WALLPAPER;
+        document.getElementById("WG_desktop_wallpaper_time").value =
+            localStorage.getItem("WG_desktop_wallpaper_time") || DEFAULT_DESKTOP_WALLPAPER_TIME;
+    }
+    async function saveDesktopWallpaper() {
+        const value = document.getElementById("WG_desktop_wallpaper").value.trim();
+        if (!value) {
+            await WGUI.alert({ title: T("wallpaperInvalidTitle"), message: T("wpEmptyMsg"), type: "warning" });
+            return;
+        }
+        const interval = Number(document.getElementById("WG_desktop_wallpaper_time").value);
+        if (!Number.isInteger(interval) || interval < 1) {
+            await WGUI.alert({ title: T("wallpaperInvalidTitle"), message: T("wpIntervalMsg"), type: "warning" });
+            return;
+        }
+        const wallpapers = value.split(",").map(path => path.trim()).filter(Boolean);
+        if (wallpapers.length === 0) {
+            await WGUI.alert({ title: T("wallpaperInvalidTitle"), message: T("wpNoneMsg"), type: "warning" });
+            return;
+        }
+        const wallpaperValue = wallpapers.join(", ");
+        localStorage.setItem("WG_desktop_wallpaper", wallpaperValue);
+        localStorage.setItem("WG_desktop_wallpaper_time", String(interval));
+        parent.postMessage({ action: "desktop-wallpaper-change", wallpaper: wallpaperValue, interval }, "*");
+        await WGUI.alert({ title: T("saveOkTitle"), message: T("wpSavedMsg"), type: "success" });
+    }
+    function resetDesktopWallpaper() {
+        document.getElementById("WG_desktop_wallpaper").value = DEFAULT_DESKTOP_WALLPAPER;
+        document.getElementById("WG_desktop_wallpaper_time").value = DEFAULT_DESKTOP_WALLPAPER_TIME;
+        saveDesktopWallpaper();
+    }
+
+    // 应用列表
+    function loadAppList() {
+        const v = localStorage.getItem("app_list") || "[]";
+        document.getElementById("app_list").value = v;
+    }
+    async function saveAppList() {
+        try {
+            const v = document.getElementById("app_list").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("app_list", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("appListSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearAppList() {
+        if(await WGUI.confirm({ title: T("clearAppListTitle"), message: T("clearAppListMsg") })){
+            localStorage.removeItem("app_list");
+            loadAppList();
+        }
+    }
+
+    // 开始菜单固定应用 fixedApps
+    function loadPinned() {
+        const v = localStorage.getItem("fixedApps") || "[]";
+        document.getElementById("fixedApps").value = v;
+    }
+    async function savePinned() {
+        try {
+            const v = document.getElementById("fixedApps").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("fixedApps", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("pinnedSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearPinned() {
+        if(await WGUI.confirm({ title: T("clearPinnedTitle"), message: T("clearPinnedMsg") })){
+            localStorage.removeItem("fixedApps");
+            loadPinned();
+        }
+    }
+
+    // ===== 新增 fixedTaskbarPinned 任务栏固定 =====
+    function loadTaskbarPinned() {
+        const v = localStorage.getItem("fixedTaskbarApps") || "[]";
+        document.getElementById("fixedTaskbarApps").value = v;
+    }
+    async function saveTaskbarPinned() {
+        try {
+            const v = document.getElementById("fixedTaskbarApps").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("fixedTaskbarApps", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("taskbarSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearTaskbarPinned() {
+        if(await WGUI.confirm({ title: T("clearTaskbarTitle"), message: T("clearTaskbarMsg") })){
+            localStorage.removeItem("fixedTaskbarApps");
+            loadTaskbarPinned();
+        }
+    }
+
+    // 桌面图标 desktopIcons
+    function loadDesktop() {
+        const v = localStorage.getItem("desktopIcons") || "[]";
+        document.getElementById("desktopIcons").value = v;
+    }
+    async function saveDesktop() {
+        try {
+            const v = document.getElementById("desktopIcons").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("desktopIcons", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("desktopSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearDesktop() {
+        if(await WGUI.confirm({ title: T("clearDesktopTitle"), message: T("clearDesktopMsg") })){
+            localStorage.removeItem("desktopIcons");
+            loadDesktop();
+        }
+    }
+
+    // 系统语言 wg_lang
+    const SUPPORTED_LANGS = ["zh-cn", "en-us", "en-xa"];
+    function loadLang() {
+        const v = localStorage.getItem("wg_lang");
+        document.getElementById("wg_lang").value = SUPPORTED_LANGS.includes(v) ? v : "zh-cn";
+    }
+    async function saveLang() {
+        const value = document.getElementById("wg_lang").value;
+        if (!SUPPORTED_LANGS.includes(value)) {
+            await WGUI.alert({ title: T("langInvalidTitle"), message: T("langInvalidMsg"), type: "warning" });
+            return;
+        }
+        localStorage.setItem("wg_lang", value);
+        await WGUI.alert({ title: T("saveOkTitle"), message: T("langSavedMsg"), type: "success" });
+    }
+
+    // 任务栏时钟 wg_taskbar_time：0 不显示秒，其余（含 1 和未设置）显示秒
+    function loadTaskbarTime() {
+        const v = localStorage.getItem("wg_taskbar_time");
+        document.getElementById("wg_taskbar_time").value = v === "0" ? "0" : "1";
+    }
+    async function saveTaskbarTime() {
+        const value = document.getElementById("wg_taskbar_time").value;
+        localStorage.setItem("wg_taskbar_time", value === "0" ? "0" : "1");
+        await WGUI.alert({ title: T("saveOkTitle"), message: T("taskbarTimeSavedMsg"), type: "success" });
+    }
+
+    window.onload = () => {
+        loadThemeColor();
+        loadDesktopWallpaper();
+        loadAppList();
+        loadPinned();
+        loadTaskbarPinned();
+        loadDesktop();
+        loadLang();
+        loadTaskbarTime();
+    };
+</script>
+</body>
+</html>
