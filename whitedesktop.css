@@ -64,15 +64,39 @@ body {
     left: 50%;
     transform: translateX(-50%);
     height: 50px;
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
     border-radius: 14px;
     display: flex;
     align-items: center;
     padding: 0 20px;
     gap: 12px;
     z-index: 9999;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 有窗口最大化时：任务栏横向铺满屏幕底部，变成一条满宽 dock
+   高度取 70px（50px 本体 + 10px 底部间距），正好补齐最大化窗口与屏幕底边之间的缝 */
+body.has-maximized-window .taskbar {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 70px;
+    border-radius: 0;
+    transform: none;
+    padding: 0 20px;
+    justify-content: center;
+}
+
+/* 满宽时所有按钮整体居中排列，托盘不再单独贴右 */
+body.has-maximized-window .task-right {
+    margin-left: 0;
 }
 
 body.window-fullscreen .taskbar {
@@ -897,7 +921,9 @@ body.window-fullscreen .taskbar {
     flex-direction: column;
     width: 600px;
     height: 400px;
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(26px) saturate(170%) brightness(1.04);
+    -webkit-backdrop-filter: blur(26px) saturate(170%) brightness(1.04);
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.22);
@@ -937,11 +963,24 @@ body.desktop-peeking .app-window iframe {
 .window-header {
     flex: 0 0 auto;
     padding: 10px 14px;
-    background: #f3f3f3;
+    background: rgba(243, 243, 243, 0.20);
+    backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
     display: flex;
     justify-content: space-between;
     cursor: move;
     touch-action: none;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+    /* 深色文字配白色描边，保证 20% 透明度下仍清晰 */
+    text-shadow:
+        0 0 1px rgba(255, 255, 255, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.85),
+        0 -1px 0 rgba(255, 255, 255, 0.85),
+        1px 0 0 rgba(255, 255, 255, 0.85),
+        -1px 0 0 rgba(255, 255, 255, 0.85);
 }
 
 .window-actions {
@@ -1054,7 +1093,7 @@ iframe {
     width: 100%;
     height: calc(100% - 42px);
     border: none;
-    background: white;
+    background: transparent;
 }
 
 .app-window iframe {
@@ -1122,11 +1161,11 @@ iframe {
 
 /* 激活焦点窗口标题栏高亮 - 浅色适配 */
 .app-window.win-focus .window-header {
-    background:#e1e1e1;
+    background: rgba(225, 225, 225, 0.20);
 }
 /* 未激活窗口标题栏灰化 */
 .app-window .window-header {
-    background:#f3f3f3;
+    background: rgba(243, 243, 243, 0.20);
 }
 
 /* ======================== */

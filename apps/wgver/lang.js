@@ -5,27 +5,27 @@ window.WG_LANG = window.WG_LANG || {};
 
 window.WG_LANG["zh-cn"] = {
     docTitle: "关于Wildgoose",
-    appTitle: "大雁系统 第二版",
+    appTitle: "Wildgoose Wind",
     osVersionTitle: "操作系统 版本信息",
-    editionLine: "大雁系统 第二版",
+    editionLine: "Wildgoose Second Edition Wind",
     versionLabel: "版本：",
     buildLabel: "内部版本："
 };
 
 window.WG_LANG["en-us"] = {
     docTitle: "About Wildgoose",
-    appTitle: "Wildgoose SE",
+    appTitle: "Wildgoose Wind",
     osVersionTitle: "Operating System Version Information",
-    editionLine: "Wildgoose Second Edition",
+    editionLine: "Wildgoose Second Edition Wind",
     versionLabel: "Version: ",
     buildLabel: "Internal build: "
 };
 
 window.WG_LANG["en-xa"] = {
     docTitle: "[docTitle][Άᶀōцτ Ẅǐļđğõσşε]",
-    appTitle: "[appTitle][Ẅǐļđğõσşε ŞĚ]",
+    appTitle: "[appTitle][Wildgoose Wind]",
     osVersionTitle: "[osVersionTitle][Ōƥэřȃťıйǵ Şγśŧзm V̇èřšîǿή Ïηföяṁ𐓙țĭσп]",
-    editionLine: "[editionLine][Ẅǐļđğõσşε Šзцōñđ Ěđïťïōñ]",
+    editionLine: "[editionLine][Wildgoose Second Edition Wind",
     versionLabel: "[versionLabel][Ṿзґśïòň: ]",
     buildLabel: "[buildLabel][Ίňťėялẩŀ bΰΐℓd: ]"
 };

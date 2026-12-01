@@ -1087,7 +1087,19 @@ function closeAppWindow(win) {
     forgetShakeMinimizedWindow(win);
     win.remove();
     renderTaskbarApps();
+    syncMaximizedState();
 }
+
+// 是否有窗口处于最大化：决定任务栏要不要铺满屏幕底部
+function syncMaximizedState() {
+    const wins = Array.from(document.querySelectorAll(".app-window.maximized"));
+    const visible = wins.some(function (w) {
+        return w.style.display !== "none" && getComputedStyle(w).display !== "none";
+    });
+    document.body.classList.toggle("has-maximized-window", visible);
+}
+
+window.addEventListener("load", syncMaximizedState);
 
 function bindWindowActions(win) {
     const fullscreenBtn = win.querySelector(".fullscreen-toggle");
@@ -1120,6 +1132,7 @@ function bindWindowActions(win) {
     };
     if (maxBtn) maxBtn.onclick = () => {
         win.classList.toggle("maximized");
+        syncMaximizedState();
         bringWindowToTop(win);
         if(win.classList.contains("maximized")){
             oldWinStyle = {
@@ -1128,10 +1141,8 @@ function bindWindowActions(win) {
                 left: win.style.left,
                 top: win.style.top
             };
-            const taskbar = document.querySelector(".taskbar");
-            const taskHeight = taskbar.offsetHeight;
             win.style.width = "100vw";
-            win.style.height = `calc(100vh - ${taskHeight}px)`;
+            win.style.height = "";
             win.style.left = "0";
             win.style.top = "0";
         }else{
