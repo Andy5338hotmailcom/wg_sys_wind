@@ -6,7 +6,7 @@ const DEFAULT_APPS = [
     { id: "reg", name: "软件注册表", icon: "apps/reg/ico.png", whitepath: "apps/reg/white.html", blackpath: "apps/reg/black.html", version: "2" },
     { id: "appinstall", name: "wgppp软件安装器", icon: "apps/reg/ico.png", whitepath: "apps/appinstall/white.html", blackpath: "apps/appinstall/black.html", version: "2" },
     { id: "settings", name: "设置", icon: "apps/settings/ico.svg", whitepath: "apps/settings/personalized_w.html", blackpath: "apps/settings/personalized_b.html", version: "2" },
-    { id: "wgver", name: "关于Wildgoose SE", icon: "ico.svg", whitepath: "apps/wgver/white.html", blackpath: "apps/wgver/black.html", version: "2" },
+    { id: "wgver", name: "关于Wildgoose Wind", icon: "ico.svg", whitepath: "apps/wgver/white.html", blackpath: "apps/wgver/black.html", version: "2" },
     {"id": "browser","name": "浏览器","icon": "apps/browser/ico.svg","path": "apps/browser/index.html","color": "#2563eb","category": "网络","developer": "Wildgoose"},
     {"id": "backtobe","name": "退回到Wildgoose BE","icon": "ico.svg","path": "setup/backtobe/1.html"},
     {"id": "feedback","name": "反馈与建议","icon": "ico/feedback.svg","path": "https://forms.cloud.microsoft/r/b7NMn2fjNN","version": "2"},

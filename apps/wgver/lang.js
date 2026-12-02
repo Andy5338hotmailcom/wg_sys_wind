@@ -25,7 +25,7 @@ window.WG_LANG["en-xa"] = {
     docTitle: "[docTitle][Άᶀōцτ Ẅǐļđğõσşε]",
     appTitle: "[appTitle][Wildgoose Wind]",
     osVersionTitle: "[osVersionTitle][Ōƥэřȃťıйǵ Şγśŧзm V̇èřšîǿή Ïηföяṁ𐓙țĭσп]",
-    editionLine: "[editionLine][Wildgoose Second Edition Wind",
+    editionLine: "[editionLine][Wildgoose Second Edition Wind]",
     versionLabel: "[versionLabel][Ṿзґśïòň: ]",
     buildLabel: "[buildLabel][Ίňťėялẩŀ bΰΐℓd: ]"
 };

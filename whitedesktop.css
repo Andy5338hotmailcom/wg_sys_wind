@@ -79,6 +79,20 @@ body {
         0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
+/* 白主题任务栏文字是深色，玻璃透明后贴深色壁纸会糊，统一加白描边 */
+.taskbar,
+.taskbar * {
+    text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.95),
+        0 -1px 0 rgba(255, 255, 255, 0.95),
+        1px 0 0 rgba(255, 255, 255, 0.95),
+        -1px 0 0 rgba(255, 255, 255, 0.95),
+        1px 1px 0 rgba(255, 255, 255, 0.85),
+        -1px 1px 0 rgba(255, 255, 255, 0.85),
+        1px -1px 0 rgba(255, 255, 255, 0.85),
+        -1px -1px 0 rgba(255, 255, 255, 0.85);
+}
+
 /* 有窗口最大化时：任务栏横向铺满屏幕底部，变成一条满宽 dock
    高度取 70px（50px 本体 + 10px 底部间距），正好补齐最大化窗口与屏幕底边之间的缝 */
 body.has-maximized-window .taskbar {
@@ -760,8 +774,9 @@ body.window-fullscreen .taskbar {
     transform: translateX(-50%);
     width: min(680px, calc(100vw - 40px));
     height: min(560px, calc(100vh - 110px));
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(22px);
+    /* 液态玻璃：面板本身只留 20% 白，靠 blur 透出壁纸；内部 iframe 已透明 */
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
     border-radius: 18px;
     padding: 0; /* iframe 铺满，内边距移到 startmenu.html 内 */
     color: #1f1f1f;

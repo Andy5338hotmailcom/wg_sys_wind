@@ -8,6 +8,75 @@
         document.documentElement.dataset.theme =
             localStorage.getItem("WG_color") === "b" ? "b" : "w";
     </script>
+    <script>
+        // 开始菜单文案表：文字量小，直接内联在本文件，不另开 lang.js。
+        // 语言仍跟随 localStorage 的 wg_lang（默认 zh-cn，与系统的约定一致）。
+        // 应用名字不本地化，只翻译界面固定文案。
+        var WGM_I18N = {
+            "zh-cn": {
+                htmlLang: "zh-CN",
+                locale: "zh-CN",
+                docTitle: "开始菜单",
+                logoAlt: "开始",
+                start: "开始",
+                searchPlaceholder: "搜索应用",
+                pinned: "已固定",
+                allApps: "所有应用",
+                userAlt: "用户",
+                settings: "设置",
+                restart: "重启",
+                shutdown: "关机",
+                logout: "注销",
+                emptyFixed: "（无固定应用）",
+                noResult: "未找到匹配应用"
+            },
+            "en-us": {
+                htmlLang: "en-US",
+                locale: "en-US",
+                docTitle: "Start",
+                logoAlt: "Start",
+                start: "Start",
+                searchPlaceholder: "Search apps",
+                pinned: "Pinned",
+                allApps: "All apps",
+                userAlt: "User",
+                settings: "Settings",
+                restart: "Restart",
+                shutdown: "Shut down",
+                logout: "Sign out",
+                emptyFixed: "(No pinned apps)",
+                noResult: "No matching apps found"
+            },
+            "en-xa": {
+                htmlLang: "en-XA",
+                locale: "en-XA",
+                docTitle: "Štáŕt Méñü",
+                logoAlt: "Štáŕt",
+                start: "Štáŕt",
+                searchPlaceholder: "Šéáŕçĥ áþþš",
+                pinned: "Þíññéđ",
+                allApps: "Áĺĺ áþþš",
+                userAlt: "Üšéŕ",
+                settings: "Šéťťíñĝš",
+                restart: "Ŕéšŧáŕt",
+                shutdown: "Šĥüť đôŵñ",
+                logout: "Šíĝñ ôüť",
+                emptyFixed: "(Ñô þíññéđ áþþš)",
+                noResult: "Ñô máťçĥíñĝ áþþš ƒôüñđ"
+            }
+        };
+
+        function wgmPickLang() {
+            var stored = "";
+            try { stored = localStorage.getItem("wg_lang") || ""; } catch (e) { stored = ""; }
+            return WGM_I18N[stored] ? stored : "zh-cn";
+        }
+
+        var WGM_LANG = wgmPickLang();
+        var WGM_T = WGM_I18N[WGM_LANG];
+        document.title = WGM_T.docTitle;
+        document.documentElement.lang = WGM_T.htmlLang;
+    </script>
     <style>
         * {
             margin: 0;
@@ -41,9 +110,19 @@
         body {
             width: 100%;
             height: 100vh;
-            background: var(--bg);
+            /* 透明：玻璃与模糊由外层 .start-menu 提供，避免两层实色叠加 */
+            background: transparent;
             color: var(--text);
-            backdrop-filter: blur(22px);
+            /* 白主题文字是深色，玻璃透明后贴深色壁纸会糊，加白描边 */
+            text-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.95),
+                0 -1px 0 rgba(255, 255, 255, 0.95),
+                1px 0 0 rgba(255, 255, 255, 0.95),
+                -1px 0 0 rgba(255, 255, 255, 0.95),
+                1px 1px 0 rgba(255, 255, 255, 0.85),
+                -1px 1px 0 rgba(255, 255, 255, 0.85),
+                1px -1px 0 rgba(255, 255, 255, 0.85),
+                -1px -1px 0 rgba(255, 255, 255, 0.85);
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -267,6 +346,10 @@
         .power-btn.shutdown { background: #d32f2f; }
         .power-btn.logout { background: #666666; }
         .power-btn.reflash { background: #444444; }
+        /* 这些按钮本身就是白字，不再描白边 */
+        .power-btn { text-shadow: none; }
+        /* 黑主题是浅色文字，白描边没有意义，关掉 */
+        html[data-theme="b"] body { text-shadow: none; }
         .start-left::-webkit-scrollbar,
         .all-apps::-webkit-scrollbar { width: 6px; }
         .start-left::-webkit-scrollbar-thumb,
@@ -340,21 +423,21 @@
     <div class="start-bar">
         <div class="title">
             <img class="logo" id="startLogo" alt="开始">
-            <span>开始</span>
+            <span data-i18n="start">开始</span>
         </div>
     </div>
     <div class="start-body">
         <div class="search-box">
-            <input type="text" id="appSearch" placeholder="搜索应用" oninput="renderApps()" onkeydown="searchKeydown(event)">
+            <input type="text" id="appSearch" placeholder="搜索应用" data-i18n-placeholder="searchPlaceholder" oninput="renderApps()" onkeydown="searchKeydown(event)">
         </div>
         <div class="start-main">
             <div class="start-left">
-                <div class="section-title">已固定</div>
+                <div class="section-title" data-i18n="pinned">已固定</div>
                 <div class="fixed-apps" id="fixedApps"></div>
             </div>
             <div class="start-right">
                 <div class="all-apps-header">
-                    <div class="section-title">所有应用</div>
+                    <div class="section-title" data-i18n="allApps">所有应用</div>
                     <div class="letter-index" id="letterIndex"></div>
                 </div>
                 <div class="all-apps" id="allApps"></div>
@@ -367,10 +450,10 @@
             <span class="user-name">Wildgoose</span>
         </div>
         <div class="footer-right">
-            <button class="footer-icon" title="设置" onclick="openSettings()">⚙️</button>
-            <button class="power-btn restart"  onclick="power('restart')">重启</button>
-            <button class="power-btn shutdown" onclick="power('shutdown')">关机</button>
-            <button class="power-btn logout"   onclick="power('logout')">注销</button>
+            <button class="footer-icon" title="设置" data-i18n-title="settings" onclick="openSettings()">⚙️</button>
+            <button class="power-btn restart"  data-i18n="restart"  onclick="power('restart')">重启</button>
+            <button class="power-btn shutdown" data-i18n="shutdown" onclick="power('shutdown')">关机</button>
+            <button class="power-btn logout"   data-i18n="logout"   onclick="power('logout')">注销</button>
             <!-- <button class="power-btn reflash"  onclick="power('reflash')">刷新桌面</button> -->
             <!-- <button class="power-btn reflash"  onclick="power('restore')">返回正式版本</button> -->
         </div>
@@ -399,16 +482,35 @@ const charMap = {
     "系":"X"
 };
 
-const LOCALE = "zh-CN";
+const LOCALE = WGM_T.locale;
 let APPS = [];
 
 // ========== 固定图标路径 ==========
 const START_LOGO_PATH = "./apps.png";    // 左上角开始菜单图标
 const USER_AVATAR_PATH = "./ico.svg";    // 底部用户头像图标
 
+// 应用界面固定文案（把 data-i18n* 标记的文本换成当前语言）
+function applyI18n() {
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n");
+        if (WGM_T[key] != null) el.textContent = WGM_T[key];
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n-title");
+        if (WGM_T[key] != null) el.title = WGM_T[key];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (WGM_T[key] != null) el.placeholder = WGM_T[key];
+    });
+}
+applyI18n();
+
 // 页面加载后加载顶部和底部固定图标
 document.getElementById("startLogo").src = START_LOGO_PATH;
+document.getElementById("startLogo").alt = WGM_T.logoAlt;
 document.getElementById("userAvatar").src = USER_AVATAR_PATH;
+document.getElementById("userAvatar").alt = WGM_T.userAlt;
 
 function getFirstLetter(name) {
     try {
@@ -561,7 +663,7 @@ function renderFixed() {
     const fixed = getFixed();
     const list = mergeAppList();
     if (!fixed.length) {
-        box.innerHTML = `<div class="empty">（无固定应用）</div>`;
+        box.innerHTML = `<div class="empty">${WGM_T.emptyFixed}</div>`;
         return;
     }
     fixed.forEach(id => {
@@ -581,7 +683,7 @@ function renderAllApps() {
         !key || a.name.toLowerCase().includes(key)
     );
     if (!list.length) {
-        box.innerHTML = `<div class="empty">未找到匹配应用</div>`;
+        box.innerHTML = `<div class="empty">${WGM_T.noResult}</div>`;
         return;
     }
     list.sort((a, b) => a.name.localeCompare(b.name, LOCALE));
@@ -660,6 +762,16 @@ function power(cmd) {
     parent.postMessage({ action: "power", cmd: cmd }, "*");
 }
 
+function wgmRefreshLang() {
+    const key = wgmPickLang();
+    if (key === WGM_LANG) return;
+    WGM_LANG = key;
+    WGM_T = WGM_I18N[key];
+    document.title = WGM_T.docTitle;
+    document.documentElement.lang = WGM_T.htmlLang;
+    applyI18n();
+}
+
 window.addEventListener("message", function (e) {
     const d = e.data;
     if (d && d.type === "theme-change" && (d.theme === "w" || d.theme === "b")) {
@@ -667,6 +779,8 @@ window.addEventListener("message", function (e) {
         return;
     }
     if (d && d.type === "startmenu-init" && Array.isArray(d.apps)) {
+        // 每次打开菜单都重读一次 wg_lang，切语言后无需重载 iframe
+        wgmRefreshLang();
         APPS = d.apps;
         if (Array.isArray(d.fixed)) {
             localStorage.setItem("fixedApps", JSON.stringify(d.fixed));

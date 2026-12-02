@@ -4,6 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>欢迎使用大雁系统</title>
+<script>
+    // 欢迎页固定文案（正文在 message.js 里，同样按 wg_lang 取）
+    var WGW_I18N = {
+        "zh-cn": {
+            docTitle: "欢迎使用大雁系统", logoAlt: "大雁系统", brand: "大雁系统",
+            appTitle: "大雁系统", hint: "点击任意位置开始", skip: "跳过"
+        },
+        "en-us": {
+            docTitle: "Welcome to Wildgoose System", logoAlt: "Wildgoose System", brand: "Wildgoose System",
+            appTitle: "Wildgoose System", hint: "Click anywhere to start", skip: "Skip"
+        },
+        "en-xa": {
+            docTitle: "Ŵéĺçôḿé ťô Ŵíĺđğôôšé Šýšťéḿ", logoAlt: "Ŵíĺđğôôšé Šýšťéḿ", brand: "Ŵíĺđğôôšé Šýšťéḿ",
+            appTitle: "Ŵíĺđğôôšé Šýšťéḿ", hint: "Çĺíçķ áñýŵĥéŕé ťô šťáŕť", skip: "Šķíƥ"
+        }
+    };
+    var WGW_LANG = "zh-cn";
+    try {
+        var storedLang = localStorage.getItem("wg_lang") || "";
+        if (WGW_I18N[storedLang]) WGW_LANG = storedLang;
+    } catch (e) {}
+    var WGW_T = WGW_I18N[WGW_LANG];
+    document.title = WGW_T.docTitle;
+    document.documentElement.lang = (WGW_LANG === "zh-cn") ? "zh-CN" : (WGW_LANG === "en-us" ? "en-US" : "en-XA");
+</script>
 <style>
     * { box-sizing: border-box; }
 
@@ -15,9 +40,20 @@
 
     body {
         font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-        background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef2fa 62%, #e2e8f4 100%);
+        /* 透明：磨砂与白底由窗口本体 .app-window 提供，这里不再铺实色 */
+        background: transparent;
         color: #1c1f26;
         user-select: none;
+        /* 深色文字压在玻璃上，加白描边保证可读 */
+        text-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.95),
+            0 -1px 0 rgba(255, 255, 255, 0.95),
+            1px 0 0 rgba(255, 255, 255, 0.95),
+            -1px 0 0 rgba(255, 255, 255, 0.95),
+            1px 1px 0 rgba(255, 255, 255, 0.85),
+            -1px 1px 0 rgba(255, 255, 255, 0.85),
+            1px -1px 0 rgba(255, 255, 255, 0.85),
+            -1px -1px 0 rgba(255, 255, 255, 0.85);
     }
 
     /* ---------- 开场：图标 + 品牌字 ---------- */
@@ -88,7 +124,7 @@
         display: flex;
         align-items: center;
         padding: 10px 18px 10px 66px;
-        border-bottom: 1px solid #e3e7f1;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.12);
     }
 
     .app-title {
@@ -114,7 +150,7 @@
         flex: 0 0 138px;
         width: 138px;
         padding: 10px 8px;
-        border-right: 1px solid #e3e7f1;
+        border-right: 1px solid rgba(0, 0, 0, 0.12);
         overflow-y: auto;
     }
 
@@ -134,11 +170,12 @@
         transition: background 160ms ease, color 160ms ease;
     }
 
-    .tab:hover { background: #edf1fa; }
+    .tab:hover { background: rgba(0, 0, 0, 0.07); }
 
     .tab.active {
         background: #5a67ff;
         color: #ffffff;
+        text-shadow: none;
     }
 
     .panel {
@@ -173,6 +210,7 @@
         font: inherit;
         font-size: 13px;
         cursor: pointer;
+        text-shadow: none;
         transition: background 160ms ease;
     }
 
@@ -198,12 +236,14 @@
         right: 16px;
         bottom: 14px;
         padding: 7px 16px;
-        border: 1px solid #d8ddea;
+        border: 1px solid rgba(255, 255, 255, 0.55);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.42);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
         font: inherit;
         font-size: 12px;
-        color: #6b7287;
+        color: #3d4457;
         cursor: pointer;
         opacity: 0;
         pointer-events: none;
@@ -247,14 +287,14 @@
 
 <div class="stage" id="stage">
     <img id="logo" src="../../ico.svg" alt="大雁系统">
-    <div class="brand">大雁系统</div>
+    <div class="brand" data-i18n="brand">大雁系统</div>
     <div class="brand-sub">Wildgoose System</div>
 </div>
 
 <div class="app" id="app">
     <header class="app-header">
         <div>
-            <div class="app-title">大雁系统</div>
+            <div class="app-title" data-i18n="appTitle">大雁系统</div>
             <div class="app-sub">WELCOME</div>
         </div>
     </header>
@@ -264,8 +304,8 @@
     </div>
 </div>
 
-<div class="click-hint" id="clickHint">点击任意位置开始</div>
-<button class="skip" id="skipBtn" type="button">跳过</button>
+<div class="click-hint" id="clickHint" data-i18n="hint">点击任意位置开始</div>
+<button class="skip" id="skipBtn" type="button" data-i18n="skip">跳过</button>
 
 <script src="message.js"></script>
 <script>
@@ -278,8 +318,16 @@
     var hintEl = document.getElementById("clickHint");
     var skipEl = document.getElementById("skipBtn");
 
-    // 正文来自同目录的 message.js（上面已用 <script src="message.js"> 加载）
-    var TABS = window.WG_WELCOME_TABS;
+    // 固定文案换成当前语言（正文由下面的 TABS 负责）
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var key = el.getAttribute("data-i18n");
+        if (WGW_T[key] != null) el.textContent = WGW_T[key];
+    });
+    logo.alt = WGW_T.logoAlt;
+
+    // 正文来自同目录的 message.js，按 wg_lang 选一份
+    var TABS = (window.WG_WELCOME_I18N && (window.WG_WELCOME_I18N[WGW_LANG] || window.WG_WELCOME_I18N["zh-cn"]))
+        || window.WG_WELCOME_TABS;
 
     if (!TABS || !TABS.length) {
         TABS = [{

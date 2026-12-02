@@ -759,8 +759,9 @@ body.window-fullscreen .taskbar {
     transform: translateX(-50%);
     width: min(680px, calc(100vw - 40px));
     height: min(560px, calc(100vh - 110px));
-    background: rgba(20, 20, 20, 0.9);
-    backdrop-filter: blur(22px);
+    /* 液态玻璃：面板本身只留 20% 黑，靠 blur 透出壁纸；内部 iframe 已透明 */
+    background: rgba(18, 18, 22, 0.20);
+    backdrop-filter: blur(26px) saturate(170%) brightness(0.95);
     border-radius: 18px;
     padding: 0; /* iframe 铺满，内边距移到 startmenu.html 内 */
     color: #ffffff;
