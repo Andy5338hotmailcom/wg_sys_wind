@@ -1,0 +1,9 @@
+{
+  "id": "run",
+  "name": "运行",
+  "icon": "apps/run/ico.svg",
+  "path": "apps/run/index.html",
+  "color": "#1f2a3c",
+  "category": "系统",
+  "developer": "Wildgoose"
+}
