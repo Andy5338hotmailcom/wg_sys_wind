@@ -1892,7 +1892,48 @@ window.onload = () => {
     initWifiPanel();
     initBluetoothPanel();
     initBattery();
+
+    // 启动参数最后跑：等桌面、任务栏都初始化好再开窗
+    applyStartupParams();
 };
+
+// ==============================
+// 启动参数（PE 版用）
+// 目前支持：?startupapp=应用ID —— 开机直接打开这个应用，窗口居中、比默认 600×400 大一档
+// 以后新增参数都从这里取，避免各处自己解析 search
+// ==============================
+function getStartupParam(name) {
+    try {
+        const value = new URLSearchParams(window.location.search).get(name);
+        return value ? value.trim() : "";
+    } catch (e) {
+        return "";
+    }
+}
+
+function applyStartupParams() {
+    const startupAppId = getStartupParam("startupapp");
+    if (!startupAppId) return;
+    if (typeof window.openAppById !== "function") return;
+    try {
+        window.openAppById(startupAppId);
+    } catch (e) {
+        console.warn("startupapp 打开失败：", e);
+        return;
+    }
+    const win = document.querySelector(`.app-window[data-id="${startupAppId}"]`);
+    if (!win || startupAppId === "run") return; // 「运行」自己已经按小窗居中，不要再放大
+    // 覆盖 openApp 里默认的 left/top 100px，并把尺寸放大到视口的七成多
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const w = Math.min(Math.round(vw * 0.76), 980);
+    const h = Math.min(Math.round(vh * 0.74), 700);
+    win.style.width = w + "px";
+    win.style.height = h + "px";
+    win.style.left = Math.round((vw - w) / 2) + "px";
+    win.style.top = Math.round((vh - h) / 2) + "px";
+    bringWindowToTop(win);
+}
 
 // ==============================
 // 【修复版】提供给iframe子页面调用：通过appId打开应用（实时读取已安装应用）
