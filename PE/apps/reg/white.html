@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <script src="../../wgui.js"></script>
+    <script src="lang.js"></script>
+    <title>软件注册表</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #ffffff;
+            color: #111122;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        h4 {
+            margin: 0 0 8px 0;
+            color: #333344;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: #f7f8fa;
+            color: #111;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        input[type="text"] {
+            width: 100%;
+            background: #f7f8fa;
+            color: #111;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        .btn-row {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        button {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            background: #4a5aff;
+            color: white;
+            cursor: pointer;
+        }
+        button.danger {
+            background: #ff4a66;
+        }
+        button.gray {
+            background: #889;
+        }
+        .tip {
+            color: #666;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 data-wg-i18n="regTitle">🧪 软件注册表编辑器</h2>
+    <p style="color:#666" data-wg-i18n="regSubtitle">保存后立即生效。</p>
+
+    <!-- 1. 开始菜单固定应用 (fixedApps) -->
+    <div class="section">
+        <h4 data-wg-i18n="pinnedTitle">📌 开始菜单固定应用 (fixedApps)</h4>
+        <textarea id="fixedApps"></textarea>
+        <div class="btn-row">
+            <button onclick="savePinned()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadPinned()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearPinned()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="pinnedTip">格式：["welcome","setup"]</div>
+    </div>
+
+    <!-- 2. 任务栏固定应用 fixedTaskbarApps -->
+    <div class="section">
+        <h4 data-wg-i18n="taskbarTitle">📎 任务栏固定应用 (fixedTaskbarApps)</h4>
+        <textarea id="fixedTaskbarApps"></textarea>
+        <div class="btn-row">
+            <button onclick="saveTaskbarPinned()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadTaskbarPinned()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearTaskbarPinned()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="taskbarTip">格式：["welcome","setup"] 仅存储应用id</div>
+    </div>
+
+    <!-- 3. 桌面图标应用 (desktopIcons) -->
+    <div class="section">
+        <h4 data-wg-i18n="desktopTitle">🖥️ 桌面图标应用 (desktopIcons)</h4>
+        <textarea id="desktopIcons"></textarea>
+        <div class="btn-row">
+            <button onclick="saveDesktop()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadDesktop()" data-wg-i18n="btnLoad">📂 读取</button>
+            <button class="danger" onclick="clearDesktop()" data-wg-i18n="btnClear">🗑️ 清空</button>
+        </div>
+        <div class="tip" data-wg-i18n="desktopTip">格式：["welcome","setup"]</div>
+    </div>
+    <!-- 4. 系统语言 wg_lang -->
+    <div class="section">
+        <h4 data-wg-i18n="langTitle">🌐 系统语言 (wg_lang)</h4>
+        <select id="wg_lang">
+            <option value="zh-cn" data-wg-i18n="langOptZh">简体中文 (zh-cn)</option>
+            <option value="en-us" data-wg-i18n="langOptEn">English (en-us)</option>
+            <option value="en-xa" data-wg-i18n="langOptXa">en-XA（伪本地化测试）</option>
+        </select>
+        <div class="btn-row">
+            <button onclick="saveLang()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadLang()" data-wg-i18n="btnLoad">📂 读取</button>
+        </div>
+        <div class="tip" data-wg-i18n="langTip">值为 zh-cn（简体中文）、en-us（英文）或 en-xa（en-XA 伪本地化，暂时显示中文），保存后重启桌面生效。</div>
+    </div>
+</div>
+<script>
+    // 语言资源：文案全在 lang.js，这里只按键取值。
+    var WG_I18N = (function () {
+        var store = window.WG_LANG || {};
+        var lang = localStorage.getItem("wg_lang") || "zh-cn";
+        return store[lang] || store["zh-cn"] || {};
+    })();
+    function T(key) {
+        return WG_I18N[key] != null ? WG_I18N[key] : "";
+    }
+    document.querySelectorAll("[data-wg-i18n]").forEach(function (el) {
+        var key = el.getAttribute("data-wg-i18n");
+        if (WG_I18N[key] != null) el.textContent = WG_I18N[key];
+    });
+
+    // 开始菜单固定应用 fixedApps
+    function loadPinned() {
+        const v = localStorage.getItem("fixedApps") || "[]";
+        document.getElementById("fixedApps").value = v;
+    }
+    async function savePinned() {
+        try {
+            const v = document.getElementById("fixedApps").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("fixedApps", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("pinnedSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearPinned() {
+        if(await WGUI.confirm({ title: T("clearPinnedTitle"), message: T("clearPinnedMsg") })){
+            localStorage.removeItem("fixedApps");
+            loadPinned();
+        }
+    }
+
+    // ===== 新增 fixedTaskbarPinned 任务栏固定 =====
+    function loadTaskbarPinned() {
+        const v = localStorage.getItem("fixedTaskbarApps") || "[]";
+        document.getElementById("fixedTaskbarApps").value = v;
+    }
+    async function saveTaskbarPinned() {
+        try {
+            const v = document.getElementById("fixedTaskbarApps").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("fixedTaskbarApps", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("taskbarSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearTaskbarPinned() {
+        if(await WGUI.confirm({ title: T("clearTaskbarTitle"), message: T("clearTaskbarMsg") })){
+            localStorage.removeItem("fixedTaskbarApps");
+            loadTaskbarPinned();
+        }
+    }
+
+    // 桌面图标 desktopIcons
+    function loadDesktop() {
+        const v = localStorage.getItem("desktopIcons") || "[]";
+        document.getElementById("desktopIcons").value = v;
+    }
+    async function saveDesktop() {
+        try {
+            const v = document.getElementById("desktopIcons").value.trim();
+            JSON.parse(v);
+            localStorage.setItem("desktopIcons", v);
+            await WGUI.alert({ title: T("saveOkTitle"), message: T("desktopSavedMsg"), type: "success" });
+        } catch(e) { await WGUI.alert({ title: T("jsonErrorTitle"), message: e.message, type: "error" }); }
+    }
+    async function clearDesktop() {
+        if(await WGUI.confirm({ title: T("clearDesktopTitle"), message: T("clearDesktopMsg") })){
+            localStorage.removeItem("desktopIcons");
+            loadDesktop();
+        }
+    }
+
+    // 系统语言 wg_lang
+    const SUPPORTED_LANGS = ["zh-cn", "en-us", "en-xa"];
+    function loadLang() {
+        const v = localStorage.getItem("wg_lang");
+        document.getElementById("wg_lang").value = SUPPORTED_LANGS.includes(v) ? v : "zh-cn";
+    }
+    async function saveLang() {
+        const value = document.getElementById("wg_lang").value;
+        if (!SUPPORTED_LANGS.includes(value)) {
+            await WGUI.alert({ title: T("langInvalidTitle"), message: T("langInvalidMsg"), type: "warning" });
+            return;
+        }
+        localStorage.setItem("wg_lang", value);
+        await WGUI.alert({ title: T("saveOkTitle"), message: T("langSavedMsg"), type: "success" });
+    }
+
+    window.onload = () => {
+        loadPinned();
+        loadTaskbarPinned();
+        loadDesktop();
+        loadLang();
+    };
+</script>
+</body>
+</html>

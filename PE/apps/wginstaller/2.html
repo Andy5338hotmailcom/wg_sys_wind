@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildgoose 安装 - 现在安装</title>
+    <link rel="stylesheet" href="wizard.css">
+</head>
+<body>
+    <script>/* 在 PE 窗口里跑时不要再画一张壁纸，直接用桌面壁纸 */if (window.parent !== window) { document.documentElement.classList.add('in-pe'); }</script>
+    <main class="setup-shell">
+        <section class="setup-card setup-card-centered" aria-labelledby="page-title">
+            <div class="setup-brand"><img src="../../ico.svg" alt="" class="setup-logo"><h1>Wildgoose</h1></div>
+            <div class="setup-body">
+            <p class="step-label">安装向导 · 第 2 步，共 4 步</p>
+            <h2 id="page-title">准备好安装了吗？</h2>
+            <p class="intro">继续选择要安装的操作系统。</p>
+            <div class="actions actions-split">
+                <a class="button button-secondary" href="index.html">上一步</a>
+                <button class="button button-primary" id="install-now" type="button">现在安装</button>
+            </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        document.getElementById("install-now").addEventListener("click", () => {
+            window.location.href = "3.html";
+        });
+    </script>
+</body>
+</html>

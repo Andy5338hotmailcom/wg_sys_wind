@@ -1,0 +1,962 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #1f1f1f;
+    font-family: "Microsoft YaHei", system-ui, sans-serif;
+    background: url("../../bg.jpg") center/cover no-repeat fixed;
+    /* 深色文字配白色描边，保证玻璃和壁纸上都清晰 */
+    text-shadow:
+        0 0 1px rgba(255, 255, 255, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.85),
+        0 -1px 0 rgba(255, 255, 255, 0.85),
+        1px 0 0 rgba(255, 255, 255, 0.85),
+        -1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+/* PE 宿主窗口里不再自绘壁纸：背景透明，桌面壁纸直接铺满窗口，玻璃卡片磨的就是桌面那张壁纸 */
+html.in-pe body {
+    background: transparent;
+}
+
+/* PE 宿主窗口里卡片直接铺满窗口内部：去掉外边距、圆角、边框和投影，不留任何边 */
+html.in-pe body {
+    padding: 0;
+}
+
+html.in-pe .setup-shell {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    flex: 1 1 auto;
+    display: flex;
+}
+
+html.in-pe .setup-card {
+    flex: 1 1 auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    /* 宿主窗口对安装程序已经不再叠白玻璃，自带这层也压到最低，只留一点点 */
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(30px) saturate(200%) brightness(1.12);
+    -webkit-backdrop-filter: blur(30px) saturate(200%) brightness(1.08);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-width: 0;
+}
+
+/* 高度锁死在窗口内，子元素才有确定高度可压缩（否则内容一多就把窗口撑出滚动条） */
+html.in-pe,
+html.in-pe body {
+    height: 100%;
+}
+
+html.in-pe .setup-shell {
+    height: 100%;
+}
+
+html.in-pe .setup-body {
+    overflow: auto;
+}
+
+/* 内容列限宽，窗口再宽也不会把下拉框拉到一两千像素 */
+html.in-pe .setup-body {
+    width: 100%;
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 品牌钉在顶部，内容区吃掉剩余高度并垂直居中 */
+html.in-pe .setup-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+html.in-pe .setup-body .actions {
+    margin-top: 24px;
+}
+
+/* 许可条款页：条款框吃掉剩余高度，按钮压到窗口底部 */
+html.in-pe .setup-card-terms .setup-body {
+    justify-content: flex-start;
+}
+
+html.in-pe .setup-card-terms .terms {
+    max-height: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 14px;
+}
+
+html.in-pe .setup-card-terms .setup-body .actions {
+    margin-top: auto;
+    padding-top: 14px;
+}
+
+.setup-shell {
+    width: min(100%, 680px);
+    /* 上下 auto 让整卡垂直居中，内容超高时也不会被切掉顶部 */
+    margin: auto 0;
+}
+
+/* 品牌行放在玻璃卡片顶部 */
+.setup-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+.setup-brand h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #2a3f5c;
+}
+
+.setup-logo {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
+.setup-card {
+    padding: clamp(24px, 5vw, 40px);
+    border: 1px solid rgba(210, 222, 238, 0.9);
+    border-radius: 18px;
+    /* 不透明卡片：不做毛玻璃，字更清楚 */
+    background: #f6f9fd;
+    box-shadow: 0 18px 48px rgba(24, 44, 72, 0.18);
+}
+
+.setup-card-centered {
+    text-align: center;
+}
+
+.step-label {
+    margin: 0 0 10px;
+    color: #33507a;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+}
+
+.setup-card h2 {
+    margin: 0;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 600;
+}
+
+.intro {
+    margin: 12px 0 28px;
+    color: rgba(28, 40, 56, 0.78);
+    line-height: 1.7;
+}
+
+.form-fields {
+    display: grid;
+    gap: 20px;
+}
+
+.field {
+    display: grid;
+    gap: 9px;
+    color: #1b2b40;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* 字段下面的小字说明（安装程序版本那一条） */
+.field-note {
+    color: rgba(35, 55, 82, 0.72);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.field select:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+.field select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 9px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.82);
+    color: #17243a;
+    font: inherit;
+    text-shadow: none;
+    box-shadow: inset 0 1px 2px rgba(24, 44, 72, 0.08);
+}
+
+.field select:focus-visible,
+.button:focus-visible,
+.terms-accept input:focus-visible {
+    outline: 3px solid rgba(40, 120, 208, 0.55);
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.actions-split {
+    justify-content: space-between;
+}
+
+.button {
+    min-height: 46px;
+    min-width: clamp(96px, 7.5vw, 128px);
+    padding: 0 clamp(18px, 2vw, 28px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    text-shadow: none;
+    transition: background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+}
+
+.button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.button-primary {
+    background: #2878d0;
+    color: white;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 6px 16px rgba(40, 120, 208, 0.32);
+}
+
+.button-primary:hover:not(:disabled) {
+    background: #1f68b8;
+}
+
+.button-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.button-secondary {
+    border-color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.42);
+    color: #1f2d40;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.button-secondary:hover {
+    background: rgba(255, 255, 255, 0.62);
+}
+
+.terms {
+    max-height: min(38vh, 300px);
+    margin-top: 22px;
+    padding: 18px;
+    overflow: auto;
+    /* 卡片已经不透明，条款框用浅灰底 + 细边框，不再叠玻璃 */
+    border: 1px solid rgba(42, 63, 92, 0.16);
+    border-radius: 10px;
+    background: #eef2f8;
+    box-shadow: none;
+    color: #26374b;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.terms h3 {
+    margin: 0 0 12px;
+    color: #16233a;
+    font-size: 17px;
+}
+
+.terms p {
+    margin: 0 0 12px;
+}
+
+.setup-shell-install {
+    width: min(100%, 820px);
+    margin-top: 76px;
+}
+
+.setup-card-install {
+    padding: clamp(22px, 4vw, 36px);
+}
+
+.install-stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.install-step {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    color: rgba(240, 246, 255, 0.72);
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.install-step-number {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.install-step-active .install-step-number {
+    background: #3b82f6;
+}
+
+.install-step-line {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.install-step-line span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #3b82f6;
+    transition: width 0.5s ease;
+}
+
+.install-step-line-complete span {
+    width: 100%;
+}
+
+.install-step-content {
+    min-height: 250px;
+}
+
+.install-step-content.step {
+    display: none;
+}
+
+.install-step-content.step.active {
+    display: block;
+    animation: install-fade-in 0.35s ease;
+}
+
+@keyframes install-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.install-step-heading {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.install-step-heading h2 {
+    margin-bottom: 8px;
+}
+
+.install-step-heading p {
+    margin: 0;
+    color: rgba(240, 246, 255, 0.78);
+    line-height: 1.7;
+}
+
+.install-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.install-icon-success {
+    border-color: rgba(74, 222, 128, 0.45);
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+}
+
+.install-system-info {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.install-system-info h3 {
+    margin: 0;
+    color: #a9c8ee;
+    font-size: 16px;
+}
+
+.install-system-info dl {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    color: rgba(240, 246, 255, 0.82);
+    font-size: 14px;
+}
+
+.install-system-info dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.install-system-info dd {
+    margin: 0;
+    color: #f8fafc;
+    text-align: right;
+}
+
+.install-heading-compact {
+    margin-bottom: 16px;
+}
+
+.install-heading-compact h2 {
+    margin-bottom: 0;
+}
+
+.img-wrap {
+    position: relative;
+    width: 100%;
+    height: min(320px, 38vh);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.slide-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+}
+
+.slide-img.active {
+    z-index: 1;
+    opacity: 1;
+}
+
+.slide-caption {
+    min-height: 24px;
+    margin: 14px 0 0;
+    color: rgba(240, 246, 255, 0.82);
+    font-size: 14px;
+    text-align: center;
+}
+
+.install-status-text {
+    margin: 12px 0 0;
+    color: rgba(240, 246, 255, 0.72);
+    font-size: 14px;
+    text-align: center;
+}
+
+.install-progress {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.install-progress-track {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.install-progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    transition: width 0.5s ease-in-out;
+}
+
+.install-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: rgba(240, 246, 255, 0.64);
+    font-size: 12px;
+}
+
+.terms-accept {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    color: #1b2b40;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.terms-accept input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #3b82f6;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 24px 14px;
+    }
+
+    .setup-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .actions .button {
+        padding: 0 16px;
+    }
+
+    .install-stepper {
+        gap: 6px;
+    }
+
+    .install-step {
+        font-size: 11px;
+    }
+
+    .install-step-line {
+        margin-bottom: 18px;
+    }
+
+    .install-system-info dl div {
+        display: grid;
+        gap: 3px;
+    }
+
+    .install-system-info dd {
+        text-align: left;
+    }
+}
+
+@media (max-height: 760px) {
+    body {
+        padding: 8px 14px;
+    }
+
+    /* 短窗口里品牌行压扁，腾出高度给表单和按钮 */
+    .setup-brand {
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        gap: 7px;
+    }
+
+    .setup-brand h1 {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+    }
+
+    .setup-logo {
+        width: 16px;
+        height: 16px;
+    }
+
+    .setup-card {
+        padding: 14px 18px;
+    }
+
+    .setup-card h2 {
+        font-size: 18px;
+    }
+
+    .step-label {
+        margin-bottom: 5px;
+        font-size: 11px;
+    }
+
+    .intro {
+        margin: 4px 0 10px;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .form-fields {
+        gap: 8px;
+    }
+
+    .field {
+        gap: 4px;
+        font-size: 13px;
+    }
+
+    .field select {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+
+    .actions {
+        margin-top: 10px;
+    }
+
+    .button {
+        min-height: 34px;
+        padding: 0 16px;
+        font-size: 13px;
+    }
+
+    .terms {
+        max-height: 32vh;
+        margin-top: 10px;
+        padding: 12px;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .terms-accept {
+        margin-top: 8px;
+        font-size: 13px;
+    }
+
+    .setup-card-centered {
+        padding: 20px 24px;
+    }
+
+    .setup-card-centered .intro {
+        margin-bottom: 14px;
+    }
+
+    .install-step-content {
+        min-height: 0;
+    }
+
+    .img-wrap,
+    .slide-caption {
+        display: none;
+    }
+}
+
+body.setup-body-install {
+    align-items: flex-start;
+}
+
+body.setup-body-update .setup-shell-install {
+    margin-top: 0;
+}
+
+body.setup-body-update .setup-header {
+    position: static;
+    margin: 0 auto 24px;
+    transform: none;
+}
+/* ==============================
+   大窗口适配：整屏铺满（PE 全屏、1080p 以上）时字号、间距、控件一起放大
+   ============================== */
+@media (min-height: 900px) {
+    body {
+        padding: 32px 40px;
+    }
+
+    .setup-brand {
+        gap: 12px;
+        margin-bottom: 30px;
+        padding-bottom: 18px;
+    }
+
+    .setup-brand h1 {
+        font-size: 26px;
+    }
+
+    .setup-logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .setup-card {
+        padding: 44px 56px;
+    }
+
+    .step-label {
+        margin-bottom: 12px;
+        font-size: 15px;
+    }
+
+    .setup-card h2 {
+        font-size: 34px;
+    }
+
+    .intro {
+        margin: 14px 0 36px;
+        font-size: 17px;
+    }
+
+    .form-fields {
+        gap: 28px;
+    }
+
+    .field {
+        gap: 11px;
+        font-size: 16px;
+    }
+
+    .field select {
+        min-height: 56px;
+        padding: 0 18px;
+        font-size: 16px;
+    }
+
+    .button {
+        min-height: 52px;
+        padding: 0 28px;
+        font-size: 16px;
+    }
+
+    .actions {
+        margin-top: 36px;
+    }
+
+    .terms {
+        padding: 26px;
+    }
+
+    .terms h3 {
+        font-size: 20px;
+    }
+
+    .terms p {
+        font-size: 15px;
+        line-height: 1.85;
+    }
+
+    .terms-accept {
+        margin-top: 22px;
+        font-size: 15px;
+    }
+}
+/* ==============================
+   PE 铺满时的尺寸自适应：全部按窗口高度（vh）缩放
+   窗口矮就压缩，窗口高大就整体放大，不再依赖固定断点
+   ============================== */
+html.in-pe .setup-brand {
+    gap: clamp(6px, calc(2px + 0.8vh), 14px);
+    margin-bottom: clamp(6px, calc(2px + 1.8vh), 30px);
+    padding-bottom: clamp(5px, calc(2px + 1.2vh), 20px);
+    /* 不透明底上用浅灰分隔线，白色线会看不见 */
+    border-bottom-color: rgba(42, 63, 92, 0.16);
+}
+
+html.in-pe .setup-brand h1 {
+    font-size: 16px;
+}
+
+html.in-pe .setup-logo {
+    width: 16px;
+    height: 16px;
+}
+
+html.in-pe .step-label {
+    margin-bottom: 7px;
+    color: #2f4a72;
+    font-size: 11.5px;
+}
+
+html.in-pe .setup-card h2 {
+    font-size: 22px;
+}
+
+html.in-pe .intro {
+    margin: 5px 0 14px;
+    color: rgba(22, 33, 48, 0.86);
+    font-size: 13px;
+}
+
+html.in-pe .form-fields {
+    gap: 12px;
+}
+
+html.in-pe .field {
+    gap: 5px;
+    font-size: 12.5px;
+}
+
+html.in-pe .field select {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 12.5px;
+}
+
+/* 按钮尺寸统一按 618 高窗口那一档定死：放得下就一直用这个大小，只有窗口极矮才缩 */
+html.in-pe .button {
+    min-height: 36px;
+    min-width: 88px;
+    padding: 0 22px;
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+html.in-pe .terms {
+    padding: 15px;
+}
+
+html.in-pe .terms h3 {
+    font-size: 15px;
+}
+
+html.in-pe .terms p {
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+html.in-pe .terms-accept {
+    margin-top: 9px;
+    font-size: 12px;
+}
+/* 英文时主按钮文案很长（Back to old version of system install wizard），窄窗口允许换行，不撑破卡片 */
+#next-step {
+    max-width: 66%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    height: auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* ==============================
+   矮窗口（PE 小窗约 390 高）：第 1 步多了一个「安装程序版本」字段，整体再收紧一档
+   ============================== */
+html.in-pe .field-note {
+    font-size: 10.5px;
+    line-height: 1.4;
+}
+
+/* 卡片变透以后，条款框也跟着半透明，不然整页只剩一块死白 */
+html.in-pe .terms {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(10px) saturate(160%);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 下拉框也别太白，否则整页透明就它几个亮块 */
+html.in-pe .field select {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.62);
+}
+
+/* 卡片变透以后，深色字压在亮色壁纸上会发虚，给文字加一圈极淡白边 */
+html.in-pe .step-label,
+html.in-pe .setup-card h2,
+html.in-pe .intro,
+html.in-pe .field,
+html.in-pe .field-note,
+html.in-pe .setup-brand h1 {
+    text-shadow:
+        0 0 2px rgba(255, 255, 255, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.8),
+        0 -1px 0 rgba(255, 255, 255, 0.8),
+        1px 0 0 rgba(255, 255, 255, 0.8),
+        -1px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+@media (max-height: 560px) {
+    /* 只把间距压一点，字号 / 下拉框高度 / 按钮大小全部沿用 618 那档，不再缩 */
+    html.in-pe .setup-brand {
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+    }
+
+    html.in-pe .intro {
+        margin: 4px 0 10px;
+    }
+
+    html.in-pe .actions {
+        margin-top: 10px;
+    }
+
+    html.in-pe .setup-body .actions {
+        margin-top: 10px;
+    }
+}
+
+/* 又矮又宽：四个字段排成 2×2，一眼看全；尺寸一律不改，只换排列 */
+@media (max-height: 560px) and (min-width: 640px) {
+    html.in-pe .form-fields {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 14px;
+        row-gap: 8px;
+        align-items: start;
+    }
+
+    /* 2×2 时每格只有半宽，说明小字会挤到按钮上，直接不显示（选版本 2 时按钮文案自己会变） */
+    html.in-pe .field-note {
+        display: none;
+    }
+}
+
+/* 窗口极矮（比例很怪的那种）才改成滚动 + 顶端对齐，正常高度仍垂直居中 */
+@media (max-height: 430px) {
+    html.in-pe .setup-body {
+        /* safe center：放得下就垂直居中，放不下就自动退回顶端，滚动时不会切掉头部 */
+        justify-content: safe center;
+        overflow-y: auto;
+    }
+}
+
+/* 说明文字不再隐藏：字号固定后，放不下就靠上面的滚动兜底 */

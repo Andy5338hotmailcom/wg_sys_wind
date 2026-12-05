@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运行</title>
+<style>
+    * { box-sizing: border-box; }
+
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        background: transparent;
+        color: #1f1f1f;
+        font-family: "Microsoft YaHei", system-ui, sans-serif;
+        text-shadow:
+            0 0 1px rgba(255, 255, 255, 0.95),
+            0 1px 0 rgba(255, 255, 255, 0.85),
+            0 -1px 0 rgba(255, 255, 255, 0.85),
+            1px 0 0 rgba(255, 255, 255, 0.85),
+            -1px 0 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .run-card {
+        width: 100%;
+        max-width: 460px;
+        padding: 20px 22px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+        -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.85),
+            0 14px 36px rgba(24, 44, 72, 0.18);
+    }
+
+    .run-title {
+        margin: 0 0 12px;
+        color: #2a3f5c;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    .run-input {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 9px;
+        outline: none;
+        background: rgba(255, 255, 255, 0.82);
+        color: #17243a;
+        font: inherit;
+        font-size: 14px;
+        text-shadow: none;
+        box-shadow: inset 0 1px 2px rgba(24, 44, 72, 0.08);
+    }
+
+    .run-input:focus-visible {
+        outline: 3px solid rgba(40, 120, 208, 0.55);
+        outline-offset: 2px;
+    }
+
+    .run-hint {
+        margin: 0;
+        color: rgba(28, 40, 56, 0.78);
+        font-size: 12px;
+        line-height: 1.6;
+        word-break: break-all;
+    }
+
+    /* 没有内容（不列可用命令）时整行不占位 */
+    .run-hint:not(:empty) {
+        margin-top: 10px;
+    }
+
+    .run-hint:empty {
+        display: none;
+    }
+
+    .run-hint.is-error {
+        color: #b3261e;
+    }
+
+    .run-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .run-button {
+        min-height: 36px;
+        padding: 0 18px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        text-shadow: none;
+    }
+
+    .run-button-primary {
+        border-color: rgba(24, 92, 168, 0.9);
+        background: #2878d0;
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(40, 120, 208, 0.28);
+    }
+
+    .run-button-primary:hover { background: #1f68b8; }
+
+    .run-button-secondary {
+        border-color: rgba(255, 255, 255, 0.6);
+        background: rgba(255, 255, 255, 0.45);
+        color: #1b2b40;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .run-button-secondary:hover { background: rgba(255, 255, 255, 0.62); }
+
+    .run-button:focus-visible {
+        outline: 3px solid rgba(40, 120, 208, 0.55);
+        outline-offset: 2px;
+    }
+</style>
+</head>
+<body>
+    <main class="run-card">
+        <p class="run-title">请输入命令</p>
+        <input id="cmd" class="run-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="输入应用 ID，例如 reg" aria-label="命令">
+        <p id="hint" class="run-hint">可用命令加载中…</p>
+        <div class="run-actions">
+            <button id="exit" class="run-button run-button-secondary" type="button">退出</button>
+            <button id="open" class="run-button run-button-primary" type="button">打开</button>
+        </div>
+    </main>
+
+    <script>
+        const cmdInput = document.getElementById("cmd");
+        const hint = document.getElementById("hint");
+        const inHost = window.parent !== window;
+
+        function tell(action, extra) {
+            if (!inHost) return false;
+            try {
+                window.parent.postMessage(Object.assign({ action }, extra || {}), "*");
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setHint(text, isError) {
+            hint.textContent = text;
+            hint.classList.toggle("is-error", Boolean(isError));
+        }
+
+        // 向宿主要一份可用应用 id，提示里直接列出来
+        window.addEventListener("message", function (event) {
+            const data = event.data;
+            if (!data || data.action !== "run-list") return;
+            const apps = Array.isArray(data.apps) ? data.apps : [];
+            if (!apps.length) {
+                setHint("没有可运行的应用。", false);
+                return;
+            }
+            // 可用命令列表不再显示，输入框占位符里已经给了例子
+            setHint("", false);
+        });
+
+        function submit() {
+            const value = cmdInput.value.trim();
+            if (!value) {
+                setHint("请先输入应用 ID。", true);
+                cmdInput.focus();
+                return;
+            }
+            if (!tell("run-app", { appId: value })) {
+                setHint("这个窗口不是从桌面里打开的，无法运行。", true);
+            }
+        }
+
+        document.getElementById("open").addEventListener("click", submit);
+
+        document.getElementById("exit").addEventListener("click", function () {
+            if (!tell("run-exit")) {
+                window.close();
+            }
+        });
+
+        cmdInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                submit();
+            }
+        });
+
+        cmdInput.focus();
+        tell("run-list");
+    </script>
+</body>
+</html>

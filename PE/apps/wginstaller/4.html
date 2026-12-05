@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildgoose 安装 - 许可条款</title>
+    <link rel="stylesheet" href="wizard.css">
+</head>
+<body>
+    <script>/* 在 PE 窗口里跑时不要再画一张壁纸，直接用桌面壁纸 */if (window.parent !== window) { document.documentElement.classList.add('in-pe'); }</script>
+    <main class="setup-shell">
+        <section class="setup-card setup-card-terms" aria-labelledby="page-title">
+            <div class="setup-brand"><img src="../../ico.svg" alt="" class="setup-logo"><h1>Wildgoose</h1></div>
+            <div class="setup-body">
+            <p class="step-label">安装向导 · 第 4 步，共 4 步</p>
+            <h2 id="page-title">许可条款</h2>
+            <div class="terms" tabindex="0">
+                <h3>Wildgoose Wind 使用条款</h3>
+                <p>欢迎使用 Wildgoose Wind。继续安装前，请阅读以下条款。</p>
+                <p><strong>1. 使用许可</strong><br>本系统仅供个人学习、体验和合法用途使用。您可以在自己的设备上安装和运行本系统。</p>
+                <p><strong>2. 软件与内容</strong><br>系统中不同组件可能适用各自的许可协议。使用或再分发这些组件时，请遵守其对应许可条款及适用法律。</p>
+                <p><strong>3. 数据与风险</strong><br>安装或更改系统设置前，请自行备份重要数据。因使用、安装或修改本系统造成的数据丢失或设备问题，请由使用者自行承担相应风险。</p>
+                <p><strong>4. 按现状提供</strong><br>本系统按“现状”提供，不对其适用性、持续可用性或无错误作出保证。</p>
+                <p>选择接受并继续，即表示您已阅读并同意上述条款。</p>
+            </div>
+            <label class="terms-accept">
+                <input type="checkbox" id="accept-terms">
+                <span>我已阅读并接受许可条款</span>
+            </label>
+            <div class="actions actions-split">
+                <a class="button button-secondary" href="3.html">上一步</a>
+                <button class="button button-primary" id="next-step" type="button" disabled>开始安装</button>
+            </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        const acceptTerms = document.getElementById("accept-terms");
+        const nextStep = document.getElementById("next-step");
+        // 宿主检测：向父窗口发探测消息，父窗口是 PE 时回 mode=pe
+        let isPEHost = false;
+        acceptTerms.checked = localStorage.getItem("WG_setup_license_accepted") === "true";
+        nextStep.disabled = !acceptTerms.checked;
+        acceptTerms.addEventListener("change", () => {
+            nextStep.disabled = !acceptTerms.checked;
+            localStorage.setItem("WG_setup_license_accepted", String(acceptTerms.checked));
+        });
+        nextStep.addEventListener("click", () => {
+            if (!acceptTerms.checked) return;
+            if (isPEHost) {
+                // 宿主是 PE：交给宿主跳转（url 按 PE 根目录解析，这里指向 PE 外层的 setup）
+                try {
+                    window.parent.postMessage({ action: "wg-setup-pe-license-next", url: "../setup/restart.html" }, "*");
+                } catch (e) {}
+                return;
+            }
+            window.location.href = "../../../setup/restart.html";
+        });
+
+        // ==============================
+        // 宿主检测：向父窗口发探测消息，父窗口是 PE 时回 mode=pe
+        // ==============================
+        window.addEventListener("message", event => {
+            const data = event.data || {};
+            if (data.action === "wg-setup-host" && data.mode === "pe") {
+                isPEHost = true;
+            }
+        });
+        try {
+            if (window.parent !== window) {
+                window.parent.postMessage({ action: "wg-setup-probe" }, "*");
+                // 兜底：父窗口没回应时再问一次，避免消息比页面加载更早
+                setTimeout(() => {
+                    if (!isPEHost) window.parent.postMessage({ action: "wg-setup-probe" }, "*");
+                }, 600);
+            }
+        } catch (e) {}
+    </script>
+</body>
+</html>

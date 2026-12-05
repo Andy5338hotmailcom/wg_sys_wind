@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildgoose OS</title>
+    <link id="desktop-theme" rel="stylesheet" href="whitedesktop.css">
+    <link rel="stylesheet" href="wgui.css" data-wgui-styles>
+    <script src="wgui.js"></script>
+    <script>
+        // PE 版只有白色主题，固定加载 whitedesktop.css，不再读 WG_color
+        // PE 版：壁纸固定为 Wildgoose 自带的那张，不再读本地设置、不做轮播
+        const fixedDesktopWallpaper = "./bg.jpg";
+        window.applyDesktopWallpaper = () => {
+            document.documentElement.style.setProperty(
+                "--desktop-wallpaper",
+                `url(${JSON.stringify(fixedDesktopWallpaper)})`
+            );
+        };
+        window.applyDesktopWallpaper();
+    </script>
+    <script src="desktop.js"></script>
+</head>
+<body>
+
+<!-- ======================== -->
+<!-- 1. 桌面图标区域 -->
+<!-- ======================== -->
+<div id="desktop-icons"></div>
+
+<!-- ======================== -->
+<!-- 2. 任务栏 -->
+<!-- ======================== -->
+<div class="taskbar">
+    <button class="start-btn">开始</button>
+    <div class="task-apps"></div>
+    <div class="task-right">
+        <div class="battery" id="battery" title="电源">
+            <span class="battery-shell"><span class="battery-fill" id="batteryFill"></span></span>
+            <span class="battery-bolt" id="batteryBolt" hidden>⚡</span>
+            <span class="battery-mark" id="batteryMark" hidden>?</span>
+        </div>
+        <div class="time" id="time">
+            <span class="time-clock" id="timeClock"></span>
+            <span class="time-date" id="timeDate"></span>
+        </div>
+        <div class="show-desktop" aria-label="显示桌面" title="显示桌面"></div>
+    </div>
+</div>
+
+<!-- 时间面板：点任务栏时间弹出，内容在根目录的 time.html -->
+<div class="time-panel" id="timePanel" hidden>
+    <iframe id="timeFrame" src="time.html" title="日期与时间" scrolling="no"></iframe>
+</div>
+
+<!-- 电源面板：点任务栏电池图标弹出 -->
+<div class="battery-panel" id="batteryPanel" hidden>
+    <div class="battery-panel-head">
+        <span class="battery-panel-title">电源</span>
+        <button class="battery-refresh" id="batteryRefresh" type="button" title="重新检测" aria-label="重新检测" hidden>⟳</button>
+    </div>
+    <div class="battery-panel-main">
+        <div class="battery-big" id="batteryBig">
+            <span class="battery-big-shell"><span class="battery-big-fill" id="batteryBigFill"></span></span>
+            <span class="battery-big-mark" id="batteryBigMark" hidden>?</span>
+        </div>
+        <div class="battery-panel-info">
+            <div class="battery-percent" id="batteryPercent">—</div>
+            <div class="battery-state" id="batteryState">读取中…</div>
+        </div>
+    </div>
+    <div class="battery-panel-foot">
+        <a class="battery-download" id="batteryDownload" href="apps/wg_connect/app/windows/0.3.1.exe" download="wg_connect_0.3.1.exe" hidden>下载本地服务</a>
+    </div>
+    <div class="battery-panel-tip" id="batteryPanelTip"></div>
+</div>
+
+<!-- ======================== -->
+<!-- 3. 开始菜单（iframe 容器，主体逻辑在 startmenu.html） -->
+<!-- ======================== -->
+<div class="start-menu" id="startMenu">
+    <iframe id="startMenuFrame" src="startmenu.html" title="开始菜单" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>
+</div>
+
+<!-- ======================== -->
+<!-- 4. 窗口容器 -->
+<!-- ======================== -->
+<div id="window-container"></div>
+
+<script>
+    window.addEventListener("keydown", event => {
+        if (event.key !== "Meta" && event.code !== "MetaLeft" && event.code !== "MetaRight"
+            && event.keyCode !== 91 && event.keyCode !== 92) return;
+        if (event.repeat) return;
+
+        const startButton = document.querySelector(".start-btn");
+        if (startButton) startButton.click();
+    });
+</script>
+
+</body>
+</html>
