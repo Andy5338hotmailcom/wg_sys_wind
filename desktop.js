@@ -788,6 +788,24 @@ function bindSearch() {
 }
 
 // ==============================
+// 「运行」窗口：小尺寸，贴在左下角、任务栏上方（不是屏幕正中）
+// ==============================
+function placeRunWindow(win) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const runW = Math.min(470, Math.round(vw * 0.52));
+    const runH = Math.min(200, Math.round(vh * 0.45));
+    const taskbar = document.querySelector(".taskbar");
+    const reserve = taskbar ? Math.round(taskbar.getBoundingClientRect().height) : 48;
+    const margin = 12;
+    // 用 important 写，避免主题 CSS 里的窗口尺寸/定位规则盖掉
+    win.style.setProperty("width", runW + "px", "important");
+    win.style.setProperty("height", runH + "px", "important");
+    win.style.setProperty("left", margin + "px", "important");
+    win.style.setProperty("top", Math.max(margin, Math.round(vh - reserve - runH - margin)) + "px", "important");
+}
+
+// ==============================
 // 打开应用（已修复iframe内部点击无法置顶问题）
 // ==============================
 function openApp(app) {
@@ -824,6 +842,11 @@ function openApp(app) {
     `;
 
     container.appendChild(win);
+
+    // 「运行」给个小窗口并靠左下角（贴着任务栏），否则 600×400 里一片空
+    if (app.id === "run") {
+        placeRunWindow(win);
+    }
     makeWindowDraggable(win);
     bindWindowActions(win);
     renderTaskbarApps();
@@ -2064,6 +2087,29 @@ window.addEventListener("message", async function (e) {
             y = data.y + rect.top;
         }
         showContextMenu(x, y);
+        return;
+    }
+
+    // 「运行」：要可用应用 id 列表
+    if (data.action === "run-list") {
+        const apps = mergeAppList()
+            .filter(item => item.id !== "run") // 不必把「运行」自己列进提示
+            .map(item => ({ id: item.id, name: item.name }));
+        if (e.source && typeof e.source.postMessage === "function") {
+            e.source.postMessage({ action: "run-list", apps: apps }, "*");
+        }
+        return;
+    }
+
+    // 「运行」：按 id 打开应用（这个窗口本身就是用户的命令入口，不再弹确认）
+    if (data.action === "run-app") {
+        const appId = typeof data.appId === "string" ? data.appId.trim() : "";
+        const app = mergeAppList().find(item => item.id === appId);
+        if (!app) {
+            WGUI.alert({ title: "找不到应用", message: "没有 id 为 " + (appId || "（空）") + " 的应用。", type: "warning" });
+            return;
+        }
+        openApp(app);
         return;
     }
 

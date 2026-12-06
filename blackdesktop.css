@@ -921,9 +921,9 @@ body.window-fullscreen .taskbar {
     flex-direction: column;
     width: 600px;
     height: 400px;
-    background: rgba(26, 26, 26, 0.55);
-    backdrop-filter: blur(26px) saturate(150%) brightness(0.98);
-    -webkit-backdrop-filter: blur(26px) saturate(150%) brightness(0.98);
+    background: rgba(26, 26, 26, 0.26);
+    backdrop-filter: blur(26px) saturate(170%) brightness(1.04);
+    -webkit-backdrop-filter: blur(26px) saturate(170%) brightness(1.04);
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
@@ -933,6 +933,16 @@ body.window-fullscreen .taskbar {
     resize: both;
     min-width: 300px;
     min-height: 200px;
+}
+
+/* 「运行」：贴在左下角、任务栏上方的小窗（不居中） */
+.app-window[data-id="run"] {
+    width: 470px !important;
+    height: 200px !important;
+    left: 12px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 68px !important;
 }
 
 body.desktop-peeking .app-window {
