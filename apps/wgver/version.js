@@ -1,1 +1,1 @@
-window.WG_BUILD = "2.6.0840";
+window.WG_BUILD = "2.6.0860";

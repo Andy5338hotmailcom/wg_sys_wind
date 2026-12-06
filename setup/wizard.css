@@ -112,6 +112,19 @@ body {
     outline-offset: 3px;
 }
 
+/* 字段下面的小字说明（安装程序版本那一条） */
+.field-note {
+    color: rgba(232, 242, 255, 0.72);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.field select:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
 .actions {
     display: flex;
     justify-content: flex-end;
@@ -496,6 +509,18 @@ body {
 
     .img-wrap,
     .slide-caption {
+        display: none;
+    }
+
+    /* 纵向没空间时四个字段排成 2×2 */
+    .form-fields {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16px;
+        row-gap: 12px;
+        align-items: start;
+    }
+
+    .field-note {
         display: none;
     }
 }
