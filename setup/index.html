@@ -38,6 +38,14 @@
                         <option value="chinese">Chinese Simplified</option>
                     </select>
                 </label>
+                <label class="field">
+                    <span>使用安装程序版本</span>
+                    <select id="installer-version">
+                        <option value="2">版本 2（旧版）</option>
+                        <option value="3">版本 3（当前）</option>
+                    </select>
+                    <small class="field-note" id="version-note">版本 2 就是这套旧版安装程序；选版本 3 会转到当前四步安装向导。</small>
+                </label>
             </div>
             <div class="actions actions-split">
                 <a class="button button-secondary" href="stop.html">取消安装</a>
@@ -59,17 +67,57 @@
             }
         });
         const languageSelect = document.getElementById("install-language");
+        const versionSelect = document.getElementById("installer-version");
+        const versionNote = document.getElementById("version-note");
         const nextStepButton = document.getElementById("next-step");
         const multilingualSetupUrl = "https://andy5338hotmailcom.github.io/wg_se_sys_multilingual/en-us/setup";
+        // 版本 3 = 进 PE 桌面并独占打开四步安装向导（和真实安装体验一致：有玻璃窗口标题栏，
+        // 关窗时提示「没有安装 / 系统还没有安装，是否取消」）
+        const currentWizardUrl = "../PE/desktop.html?startupapp=setup&mode=only1"
+            + "&exittittle=" + encodeURIComponent("没有安装")
+            + "&exitnotice=" + encodeURIComponent("系统还没有安装，是否取消");
+
+        const VERSION_OPTIONS_ALL = '<option value="2">版本 2（旧版）</option><option value="3">版本 3（当前）</option>';
+        const VERSION_OPTIONS_OLD = '<option value="2">版本 2（旧版）</option>';
+        const savedVersion = localStorage.getItem("WG_setup_version");
+
+        // 英文只能停在旧版：本页的英文流程就是转到多语言安装站点
+        function syncVersionOptions() {
+            const english = languageSelect.value === "en-us";
+            const before = versionSelect.value;
+            versionSelect.innerHTML = english ? VERSION_OPTIONS_OLD : VERSION_OPTIONS_ALL;
+            if (english) {
+                versionSelect.value = "2";
+            } else {
+                const wanted = before || savedVersion;
+                versionSelect.value = wanted === "3" ? "3" : "2";
+            }
+            versionSelect.disabled = english;
+            versionNote.textContent = english
+                ? "英文只能使用版本 2：会转到旧版多语言安装程序。"
+                : "版本 2 就是这套旧版安装程序；选版本 3 会转到当前四步安装向导。";
+        }
 
         function updateNextStepLabel() {
-            nextStepButton.textContent = languageSelect.value === "en-us" ? "应用" : "下一步";
+            if (languageSelect.value === "en-us") {
+                nextStepButton.textContent = "应用";
+                return;
+            }
+            nextStepButton.textContent = versionSelect.value === "3" ? "转到新安装向导" : "下一步";
         }
 
         languageSelect.addEventListener("change", () => {
             localStorage.setItem("wg_lang", languageSelect.value);
+            syncVersionOptions();
             updateNextStepLabel();
         });
+
+        versionSelect.addEventListener("change", () => {
+            localStorage.setItem("WG_setup_version", versionSelect.value);
+            updateNextStepLabel();
+        });
+
+        syncVersionOptions();
         updateNextStepLabel();
 
         nextStepButton.addEventListener("click", () => {
@@ -77,9 +125,17 @@
                 localStorage.setItem(key, document.getElementById(id).value);
             });
             localStorage.setItem("wg_lang", languageSelect.value);
-            window.location.href = languageSelect.value === "en-us"
-                ? multilingualSetupUrl
-                : "2.html";
+            localStorage.setItem("WG_setup_version", versionSelect.value);
+            if (languageSelect.value === "en-us") {
+                window.location.href = multilingualSetupUrl;
+                return;
+            }
+            // 版本 3：交给 PE 里的四步安装向导
+            if (versionSelect.value === "3") {
+                window.location.href = currentWizardUrl;
+                return;
+            }
+            window.location.href = "2.html";
         });
     </script>
 </body>
