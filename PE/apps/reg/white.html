@@ -10,15 +10,28 @@
             box-sizing: border-box;
             font-family: "Microsoft YaHei", sans-serif;
         }
+        html {
+            background: transparent;
+        }
         body {
-            background: #ffffff;
+            background: transparent;
             color: #111122;
             padding: 20px;
             margin: 0;
         }
+        /* 毛玻璃面板：壁纸从窗口玻璃透上来，面板再压一层半透明白保证文字可读 */
         .container {
             max-width: 900px;
             margin: 0 auto;
+            padding: 18px 20px 22px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.75),
+                0 12px 30px rgba(0, 0, 0, 0.10);
+            backdrop-filter: blur(22px) saturate(170%);
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
         }
         .section {
             margin-bottom: 20px;
@@ -27,22 +40,31 @@
             margin: 0 0 8px 0;
             color: #333344;
         }
+        select {
+            background: rgba(255, 255, 255, 0.34);
+            color: #111;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 14px;
+        }
         textarea {
             width: 100%;
             height: 180px;
-            background: #f7f8fa;
+            background: rgba(255, 255, 255, 0.34);
             color: #111;
-            border: 1px solid #ddd;
+            border: 1px solid rgba(255, 255, 255, 0.55);
             border-radius: 10px;
             padding: 12px;
             font-size: 14px;
             resize: vertical;
         }
-        input[type="text"] {
+        input[type="text"],
+        input[type="number"] {
             width: 100%;
-            background: #f7f8fa;
+            background: rgba(255, 255, 255, 0.34);
             color: #111;
-            border: 1px solid #ddd;
+            border: 1px solid rgba(255, 255, 255, 0.55);
             border-radius: 8px;
             padding: 10px 12px;
             font-size: 14px;
@@ -67,7 +89,7 @@
             background: #889;
         }
         .tip {
-            color: #666;
+            color: #55556a;
             font-size: 12px;
             margin-top: 6px;
         }
@@ -76,7 +98,7 @@
 <body>
 <div class="container">
     <h2 data-wg-i18n="regTitle">🧪 软件注册表编辑器</h2>
-    <p style="color:#666" data-wg-i18n="regSubtitle">保存后立即生效。</p>
+    <p style="color:#55556a" data-wg-i18n="regSubtitle">保存后立即生效。</p>
 
     <!-- 1. 开始菜单固定应用 (fixedApps) -->
     <div class="section">
