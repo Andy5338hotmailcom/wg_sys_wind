@@ -334,6 +334,8 @@ function renderTaskbarApps() {
             const shouldShow = currentWindow.style.display === "none";
             currentWindow.style.display = shouldShow ? "flex" : "none";
             if (shouldShow) bringWindowToTop(currentWindow);
+            // 点任务栏收起/再显示窗口，任务栏的满宽/窄条状态要跟着变
+            syncMaximizedState();
         };
         bindLongPressContextMenu(item, event => {
             showTaskbarContextMenu(event.clientX, event.clientY, app);
@@ -615,6 +617,8 @@ function openApp(app) {
         exists.style.display = "flex";
         bringWindowToTop(exists);
         renderTaskbarApps();
+        // 恢复最大化窗口时任务栏切回满宽 dock
+        syncMaximizedState();
         return;
     }
 
@@ -850,6 +854,8 @@ function bindWindowActions(win) {
         if (only1ModeActive && win.dataset.id === only1AppId) return;
         win.style.display = "none";
         renderTaskbarApps();
+        // 最大化窗口最小化后任务栏要回到原来的窄条
+        syncMaximizedState();
     };
     if (maxBtn) maxBtn.onclick = () => {
         win.classList.toggle("maximized");
@@ -1522,6 +1528,8 @@ window.onload = () => {
             if (menu) menu.style.display = "none";
             hideContextMenu();
             renderTaskbarApps();
+            // 全部最小化后任务栏收回窄条
+            syncMaximizedState();
         };
     }
 
