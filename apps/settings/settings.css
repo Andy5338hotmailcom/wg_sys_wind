@@ -15,6 +15,25 @@
     --card-border: #333;
     --app-item-border: none;
     --secondary-color: #999;
+    /* 玻璃化：底色换半透明，壁纸从窗口玻璃透上来；下面几行覆盖上面的实色值 */
+    --page-glass: transparent;
+    --sidebar-glass: rgba(18, 18, 20, 0.24);
+    --card-background: rgba(255, 255, 255, 0.14);
+    --card-border: rgba(255, 255, 255, 0.20);
+    --border-color: rgba(255, 255, 255, 0.12);
+    --hover-background: rgba(255, 255, 255, 0.09);
+    /* 透明底上的次要文字要更亮，否则压不住壁纸 */
+    --secondary-color: #d2d4dc;
+    /* 选中项：透明底上不再用实心蓝块，改成淡色底 + 白字（黑主题） */
+    --active-color: #fff;
+    --active-bg: rgba(255, 255, 255, 0.18);
+    /* 页面全透明后文字直接压在壁纸上，按 wgver 的做法加黑色描边 */
+    --text-shadow:
+        0 0 1px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(0, 0, 0, 0.85),
+        0 -1px 0 rgba(0, 0, 0, 0.85),
+        1px 0 0 rgba(0, 0, 0, 0.85),
+        -1px 0 0 rgba(0, 0, 0, 0.85);
 }
 
 .theme-light {
@@ -27,6 +46,25 @@
     --card-border: #eee;
     --app-item-border: 1px solid #eee;
     --secondary-color: #666;
+    /* 玻璃化：底色换半透明，壁纸从窗口玻璃透上来；下面几行覆盖上面的实色值 */
+    --page-glass: transparent;
+    --sidebar-glass: rgba(255, 255, 255, 0.24);
+    --card-background: rgba(255, 255, 255, 0.62);
+    --card-border: rgba(0, 0, 0, 0.06);
+    --border-color: rgba(0, 0, 0, 0.08);
+    --hover-background: rgba(0, 0, 0, 0.05);
+    /* 透明底上的次要文字要更深，否则压不住壁纸 */
+    --secondary-color: #3a3a3e;
+    /* 选中项：透明底上不再用实心蓝块，改成淡蓝底 + 黑字（白主题） */
+    --active-color: #000;
+    --active-bg: rgba(0, 122, 255, 0.30);
+    /* 页面全透明后文字直接压在壁纸上，按 wgver 的做法加白色描边 */
+    --text-shadow:
+        0 0 1px rgba(255, 255, 255, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.85),
+        0 -1px 0 rgba(255, 255, 255, 0.85),
+        1px 0 0 rgba(255, 255, 255, 0.85),
+        -1px 0 0 rgba(255, 255, 255, 0.85);
 }
 
 .settings-layout {
@@ -34,13 +72,30 @@
     height: 100vh;
     color: var(--page-color);
     background: var(--page-background);
+    background: var(--page-glass);
+    text-shadow: var(--text-shadow);
+    /* 主区自己滚，别让整页滚走把侧栏带出去 */
+    overflow: hidden;
 }
 
 .sidebar {
     width: 220px;
     padding: 20px 0;
     background: var(--sidebar-background);
+    background: var(--sidebar-glass);
     border-right: 1px solid var(--border-color);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    /* 侧栏宽度收到文字右边缘，不留多余空白 */
+    width: auto;
+    min-width: 0;
+    /* 侧栏始终钉在窗口里：不随主区滚动，空间不够时自己滚 */
+    flex: 0 0 auto;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .sidebar-item {
@@ -50,6 +105,10 @@
     padding: 14px 20px;
     cursor: pointer;
     font-size: 15px;
+    white-space: nowrap;
+    /* 选中/悬停高亮改成内缩的圆角块，不再通栏贴边 */
+    margin: 2px 8px;
+    border-radius: 8px;
 }
 
 .sidebar-item:hover {
@@ -57,8 +116,8 @@
 }
 
 .sidebar-item.active {
-    color: #fff;
-    background: #007aff;
+    color: var(--active-color, #fff);
+    background: var(--active-bg, #007aff);
 }
 
 .sidebar-item img {
@@ -70,6 +129,9 @@
 .main {
     flex: 1;
     padding: 40px;
+    /* 内容超出时只滚主区 */
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .title {
@@ -90,6 +152,41 @@
 
 .taskbar-settings {
     margin-top: 28px;
+}
+
+.device-mode-settings {
+    margin-top: 28px;
+}
+
+.device-mode-settings h3 {
+    margin-bottom: 8px;
+}
+
+.device-mode-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+}
+
+.device-mode-options label {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.device-mode-options input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #007aff;
+    cursor: pointer;
 }
 
 .taskbar-settings h3 {
@@ -250,10 +347,16 @@
     .settings-layout {
         height: auto;
         min-height: 100vh;
+        /* 小窗也让主区自己滚，整页别跟着滚（否则侧栏会被带出去） */
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
     }
 
     .sidebar {
         width: 150px;
+        height: 100vh;
+        height: 100dvh;
     }
 
     .main {
@@ -328,6 +431,8 @@
     padding: 30px;
     color: var(--page-color);
     background: var(--page-background);
+    background: var(--page-glass);
+    text-shadow: var(--text-shadow);
 }
 
 .uninstall-page .title {
@@ -373,4 +478,50 @@
     margin-top: 20px;
     color: var(--secondary-color);
     text-align: center;
+}
+
+/* 窗口再窄：照 apps/appstore 的窄窗做法，侧栏收成 86px 图标条，图标在上、文字在下 */
+@media (max-width: 560px) {
+    .sidebar {
+        width: 86px;
+        padding: 12px 8px;
+        overflow-y: auto;
+    }
+
+    .sidebar-item {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 9px 2px;
+        font-size: 11px;
+        line-height: 1.15;
+        text-align: center;
+        border-radius: 8px;
+        margin: 2px 0;
+    }
+
+    .sidebar-item img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .main {
+        min-width: 0;
+        padding: 14px;
+    }
+
+    .title {
+        margin-bottom: 18px;
+        font-size: 20px;
+    }
+
+    .box,
+    .taskbar-toggle {
+        padding: 16px;
+    }
+
+    .wallpaper-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
 }
