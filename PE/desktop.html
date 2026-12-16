@@ -10,6 +10,7 @@
     <script>
         // PE 版只有白色主题，固定加载 whitedesktop.css，不再读 WG_color
         // PE 版：壁纸固定为 Wildgoose 自带的那张，不再读本地设置、不做轮播
+        document.documentElement.dataset.wgTheme = "w";
         const fixedDesktopWallpaper = "./bg.jpg";
         window.applyDesktopWallpaper = () => {
             document.documentElement.style.setProperty(
