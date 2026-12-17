@@ -163,6 +163,8 @@ Name : Wi-Fi 3
     def test_origin_policy_requires_loopback_or_explicit_allowlist(self):
         self.assertTrue(is_allowed_origin("http://127.0.0.1:8000", set()))
         self.assertTrue(is_allowed_origin("http://localhost:3000", set()))
+        self.assertTrue(is_allowed_origin("https://wg.local", set()))
+        self.assertFalse(is_allowed_origin("https://wg.local.example.com", set()))
         self.assertFalse(is_allowed_origin("null", set()))
         self.assertTrue(is_allowed_origin("null", set(), allow_file_origin=True))
         self.assertFalse(is_allowed_origin("https://example.com", set()))

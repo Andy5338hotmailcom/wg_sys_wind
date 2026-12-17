@@ -90,7 +90,11 @@ class LoadGovernor:
 
 
 POLL_GOVERNOR = LoadGovernor()
-DEFAULT_ALLOWED_ORIGINS = {"https://andy5338hotmailcom.github.io"}
+DEFAULT_ALLOWED_ORIGINS = {
+    "https://andy5338hotmailcom.github.io",
+    # wg_main 把桌面目录映射成 WebView2 虚拟主机，页面来源就是 https://wg.local
+    "https://wg.local",
+}
 PROFILE_NS = "http://www.microsoft.com/networking/WLAN/profile/v1"
 WLAN_OPCODE_RADIO_STATE = 4
 DOT11_RADIO_OFF = 0
@@ -990,7 +994,8 @@ def is_allowed_origin(origin, configured_origins, allow_file_origin=False):
         address = parsed.hostname
         if not address:
             return False
-        return address.casefold() == "localhost" or ipaddress.ip_address(address).is_loopback
+        # 本机来源：回环地址，以及宿主壳用的虚拟主机名 wg.local
+        return address.casefold() in ("localhost", "wg.local") or ipaddress.ip_address(address).is_loopback
     except ValueError:
         return False
 
