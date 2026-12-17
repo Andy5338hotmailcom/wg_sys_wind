@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>系统设置</title>
+    <script src="settings-theme.js"></script>
+    <link rel="stylesheet" href="settings.css">
+</head>
+<body class="settings-layout">
+
+<div class="sidebar">
+    <div class="sidebar-item" onclick="openPersonalizedSettings()">
+        <img src="personal.png" alt="">
+        个性化
+    </div>
+    <div class="sidebar-item" onclick="window.location.href='apps.html'">
+        <img src="apps.png" alt="">
+        软件卸载
+    </div>
+    <div class="sidebar-item active">
+        <img src="system.svg" alt="">
+        系统
+    </div>
+    <div class="sidebar-item" onclick="window.location.href='account.html'">
+        <img src="user.png" alt="">
+        账户
+    </div>
+    <div class="sidebar-item" onclick="window.location.href='about.html'">
+        <img src="about.svg" alt="">
+        关于
+    </div>
+</div>
+
+<div class="main">
+    <h2 class="title">系统</h2>
+    <section class="device-mode-settings">
+        <h3>设备模式</h3>
+        <p class="wallpaper-description">桌面：任务栏在下方，适合鼠标键盘。平板：顶部状态栏加下滑快捷面板，适合触摸。切换后桌面会重新载入。</p>
+        <div class="device-mode-options">
+            <label><input type="radio" name="wg-mode" value="0">桌面</label>
+            <label><input type="radio" name="wg-mode" value="3">平板</label>
+        </div>
+    </section>
+</div>
+
+<script>
+// WG_mode：0 桌面，3 平板。写入后重新载入宿主桌面。
+(function () {
+    const options = document.querySelectorAll('input[name="wg-mode"]');
+    let mode = "0";
+    try {
+        mode = localStorage.getItem("WG_mode") === "3" ? "3" : "0";
+    } catch (error) {
+        console.error("无法读取设备模式：", error);
+    }
+    options.forEach(option => {
+        option.checked = option.value === mode;
+        option.addEventListener("change", function () {
+            if (!option.checked) return;
+            try {
+                localStorage.setItem("WG_mode", option.value);
+            } catch (error) {
+                console.error("无法保存设备模式：", error);
+                return;
+            }
+            const desktopWindow = parent !== window ? parent : window;
+            desktopWindow.location.reload();
+        });
+    });
+})();
+</script>
+</body>
+</html>
