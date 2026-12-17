@@ -629,6 +629,15 @@
         var passwordInput = document.getElementById("passwordInput");
         var cancelBtn = document.getElementById("cancelBtn");
         var connectBtn = document.getElementById("connectBtn");
+
+        function publishWifiState(known) {
+            if (window.parent === window) return;
+            window.parent.postMessage({
+                type: "wifi-state",
+                known: known === true,
+                enabled: wifiEnabled
+            }, "*");
+        }
         var headSub = document.getElementById("headSub");
 
         // ---------- 请求层：一次性 token，失效后自动重取 ----------
@@ -880,6 +889,7 @@
                 statusKnown = true;
                 busy = false;
                 renderControls();
+                publishWifiState(true);
                 if (!adapterAvailable) {
                     networks = [];
                     renderCurrent();
@@ -903,6 +913,7 @@
                 showFetchFail(error && error.message ? error.message : "");
                 setNote("");
                 renderControls();
+                publishWifiState(false);
             });
         }
 
@@ -918,6 +929,7 @@
             setNote("");
             showFetchFail();
             renderControls();
+            publishWifiState(false);
         }
 
         function attachService(caps) {
@@ -1032,9 +1044,10 @@
             });
         }
 
-        function doToggle() {
+        function doToggle(targetEnabled) {
             if (busy || !adapterAvailable) return;
-            var next = !wifiEnabled;
+            var next = typeof targetEnabled === "boolean" ? targetEnabled : !wifiEnabled;
+            if (next === wifiEnabled) return;
             busy = true;
             renderControls();
             setNote(next ? "正在打开 Wi-Fi…" : "正在关闭 Wi-Fi…", { loading: true });
@@ -1043,6 +1056,7 @@
                 wifiEnabled = status.enabled === true;
                 statusKnown = true;
                 busy = false;
+                publishWifiState(true);
                 if (wifiEnabled) return scan();
                 networks = [];
                 closeSheet();
@@ -1083,6 +1097,7 @@
         sheet.addEventListener("click", function (event) { event.stopPropagation(); });
 
         window.addEventListener("message", function (event) {
+            if (event.source !== window.parent) return;
             var data = event.data;
             if (!data || typeof data !== "object") return;
             if (data.type === "theme-change") {
@@ -1094,6 +1109,26 @@
                 if (serviceOk && !busy) {
                     if (wifiEnabled) scan();
                     else loadStatus();
+                }
+                return;
+            }
+            if (data.type === "wifi-state-request") {
+                publishWifiState(statusKnown);
+                return;
+            }
+            if (data.type === "wifi-toggle") {
+                if (!statusKnown || !serviceOk) {
+                    bootstrap(false).then(function () { doToggle(); });
+                } else {
+                    doToggle();
+                }
+                return;
+            }
+            if (data.type === "wifi-set-enabled" && typeof data.enabled === "boolean") {
+                if (!statusKnown || !serviceOk) {
+                    bootstrap(false).then(function () { doToggle(data.enabled); });
+                } else {
+                    doToggle(data.enabled);
                 }
             }
         });

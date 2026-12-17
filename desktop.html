@@ -6,6 +6,7 @@
     <title>Wildgoose OS</title>
     <link id="desktop-theme" rel="stylesheet">
     <link rel="stylesheet" href="wgui.css" data-wgui-styles>
+    <link rel="stylesheet" href="wg_modes.css">
     <script src="wgui.js"></script>
     <script>
         let theme = localStorage.getItem("WG_color");
@@ -13,8 +14,27 @@
             theme = "w";
             localStorage.setItem("WG_color", theme);
         }
+        document.documentElement.dataset.wgTheme = theme === "b" ? "b" : "w";
+        const storedMode = localStorage.getItem("WG_mode");
+        document.documentElement.dataset.wgMode = storedMode === "3" ? "3" : "0";
+        if (storedMode !== "0" && storedMode !== "3") {
+            localStorage.setItem("WG_mode", "0");
+        }
         document.getElementById("desktop-theme").href =
             theme === "w" ? "whitedesktop.css" : "blackdesktop.css";
+
+        // 玻璃不透明度：首帧就写好，免得开面板前闪一下原透明度
+        (function () {
+            let alpha = 1;
+            try {
+                const raw = localStorage.getItem("WG_opacity");
+                if (raw !== null) {
+                    const parsed = Number(raw);
+                    if (Number.isFinite(parsed)) alpha = Math.min(1, Math.max(0.3, parsed));
+                }
+            } catch (error) { /* 忽略 */ }
+            document.documentElement.style.setProperty("--wg-glass-alpha", String(alpha));
+        })();
 
         const defaultDesktopWallpaper = "./wallpaper/wildgoose/bg.jpg";
         const defaultDesktopWallpaperTime = 60;
@@ -91,6 +111,61 @@
     <script src="desktop.js"></script>
 </head>
 <body>
+
+<div class="wg-statusbar" aria-label="平板状态栏" hidden>
+    <button class="wg-statusbar-time" type="button" aria-label="打开日期与时间">
+        <span class="wg-statusbar-clock"></span>
+    </button>
+    <!-- 蓝牙面板尚未实现，先注释掉，避免点了没反应；做完蓝牙面板再把这段接回
+    <button class="wg-statusbar-bluetooth" type="button" aria-label="切换蓝牙" aria-pressed="false" title="蓝牙">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.6v18.8"/>
+            <path d="M12 3.2l6.4 4.9-12.8 8.6"/>
+            <path d="M12 20.8l6.4-4.9-12.8-8.6"/>
+        </svg>
+    </button>
+    -->
+</div>
+
+<section class="wg-quickpanel" aria-label="快捷面板" aria-hidden="true" hidden>
+    <div class="wg-quickpanel-toggles">
+        <button class="wg-quick-toggle" type="button" data-toggle="wifi">
+            <span class="wg-quick-icon" aria-hidden="true">⌁</span><span>Wi-Fi</span>
+        </button>
+        <!-- 蓝牙：点它跳到蓝牙面板（面板本身是有的） -->
+        <button class="wg-quick-toggle" type="button" data-toggle="bluetooth">
+            <span class="wg-quick-icon" aria-hidden="true">ᛒ</span><span>蓝牙</span>
+        </button>
+        <!-- 飞行模式 / 勿扰 / 旋转锁定 目前都没有真实后端，先注释掉
+        <button class="wg-quick-toggle" type="button" data-toggle="airplane">
+            <span class="wg-quick-icon" aria-hidden="true">✈</span><span>飞行模式</span>
+        </button>
+        <button class="wg-quick-toggle" type="button" data-toggle="dnd">
+            <span class="wg-quick-icon" aria-hidden="true">◉</span><span>勿扰</span>
+        </button>
+        <button class="wg-quick-toggle" type="button" data-toggle="rotation">
+            <span class="wg-quick-icon" aria-hidden="true">↻</span><span>旋转锁定</span>
+        </button>
+        -->
+        <button class="wg-quick-toggle" type="button" data-toggle="settings">
+            <span class="wg-quick-icon" aria-hidden="true">⚙</span><span>设置</span>
+        </button>
+    </div>
+    <!-- 亮度 / 不透明度滑条先撤掉，需要时再把这段解开（wg_modes.js 里的滑条逻辑按 data-slider 自动跳过）
+    <label class="wg-quick-slider">
+        <span>亮度</span><input type="range" min="0.4" max="1" step="0.01" data-slider="brightness">
+    </label>
+    <label class="wg-quick-slider">
+        <span>不透明度</span><input type="range" min="0.3" max="1" step="0.01" data-slider="opacity">
+    </label>
+    -->
+    <!-- 音量：没有播放器读 WG_volume，先注释掉
+    <label class="wg-quick-slider">
+        <span>音量</span><input type="range" min="0" max="1" step="0.01" data-slider="volume">
+    </label>
+    -->
+    <button class="wg-quick-settings" type="button">打开设置</button>
+</section>
 
 <!-- ======================== -->
 <!-- 1. 桌面图标区域 -->
@@ -191,6 +266,7 @@
         if (startButton) startButton.click();
     });
 </script>
+<script src="wg_modes.js"></script>
 
 </body>
 </html>

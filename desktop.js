@@ -335,7 +335,7 @@ function renderTaskbarApps() {
             touchPreviewTimer = setTimeout(() => {
                 touchPreviewActive = true;
                 showTaskbarPreview(item, app, win);
-            }, 320);
+            }, document.documentElement.dataset.wgMode === "3" ? 500 : 320);
         });
         item.addEventListener("pointermove", event => {
             if (event.pointerId !== touchPreviewPointerId || !touchPreviewStart) return;
@@ -431,6 +431,8 @@ function renderTaskbarApps() {
             if (shouldShow) forgetShakeMinimizedWindow(currentWindow);
             currentWindow.style.display = shouldShow ? "flex" : "none";
             if (shouldShow) bringWindowToTop(currentWindow);
+            // 点任务栏收起/再显示窗口，任务栏的满宽/窄条状态要跟着变
+            syncMaximizedState();
         };
         bindLongPressContextMenu(item, event => {
             hideTaskbarPreview();
@@ -819,14 +821,27 @@ function openApp(app) {
         exists.style.display = "flex";
         bringWindowToTop(exists);
         renderTaskbarApps();
+        // 从任务栏恢复一个最大化窗口时，任务栏再切成满宽 dock
+        syncMaximizedState();
         return;
     }
 
     const win = document.createElement("div");
     win.className = "app-window";
     win.dataset.id = app.id;
-    win.style.left = "100px";
-    win.style.top = "100px";
+    if (document.documentElement.dataset.wgMode === "3") {
+        const width = Math.min(Math.round(window.innerWidth * 0.9), 960);
+        const height = Math.min(Math.round(window.innerHeight * 0.85), 640);
+        win.style.width = width + "px";
+        win.style.height = height + "px";
+        win.style.left = Math.round((window.innerWidth - width) / 2) + "px";
+        win.style.top = Math.round((window.innerHeight - height) / 2) + "px";
+        // 平板上也别一开就锁满屏：开成 90%×85% 的浮窗，标题栏照样能拖
+        // win.classList.add("maximized");
+    } else {
+        win.style.left = "100px";
+        win.style.top = "100px";
+    }
 
     win.innerHTML = `
         <div class="window-header">
@@ -852,6 +867,7 @@ function openApp(app) {
     bindWindowActions(win);
     renderTaskbarApps();
     bringWindowToTop(win);
+    if (document.documentElement.dataset.wgMode === "3") syncMaximizedState();
 
     // 点击窗口外层（标题栏、边框）置顶
     win.addEventListener("pointerdown", () => {
@@ -969,6 +985,8 @@ function toggleShakeWindows(activeWindow) {
         });
     }
     renderTaskbarApps();
+    // 摇一摇最小化/恢复也会改变可见的最大化窗口，任务栏样式要跟着切
+    syncMaximizedState();
 }
 
 function makeWindowDraggable(win) {
@@ -1074,9 +1092,17 @@ function makeWindowDraggable(win) {
                     offsetY = e.clientY - nr.top;
                 }
             }
-            win.style.left = e.clientX - offsetX + "px";
-            win.style.top = e.clientY - offsetY + "px";
+            // 有的窗口（如「运行」）位置是用 !important 写死的，普通赋值盖不过去，要跟着用同样的优先级
+            const posImportant = win.style.getPropertyPriority("left") === "important";
+            if (posImportant) {
+                win.style.setProperty("left", e.clientX - offsetX + "px", "important");
+                win.style.setProperty("top", e.clientY - offsetY + "px", "important");
+            } else {
+                win.style.left = e.clientX - offsetX + "px";
+                win.style.top = e.clientY - offsetY + "px";
+            }
         }
+
         function stop(e) {
             if (e.pointerId !== pointerId) return;
             document.removeEventListener("pointermove", move);
@@ -1131,7 +1157,24 @@ function bindWindowActions(win) {
     const maxBtn = win.querySelector(".maximize");
     const closeBtn = win.querySelector(".close");
 
-    let oldWinStyle = {};
+    let oldWinStyle = {
+        width: win.style.width,
+        height: win.style.height,
+        left: win.style.left,
+        top: win.style.top
+    };
+
+    function leaveFullscreen() {
+        if (!win.classList.contains("fullscreen")) return;
+        win.classList.remove("fullscreen");
+        document.body.classList.remove("window-fullscreen");
+        if (fullscreenBtn) {
+            fullscreenBtn.classList.remove("is-active");
+            fullscreenBtn.textContent = "⛶";
+            fullscreenBtn.setAttribute("aria-label", "进入全屏");
+            fullscreenBtn.title = "进入全屏";
+        }
+    }
 
     if (fullscreenBtn) fullscreenBtn.onclick = () => {
         const isFullscreen = win.classList.toggle("fullscreen");
@@ -1151,10 +1194,14 @@ function bindWindowActions(win) {
         bringWindowToTop(win);
     };
     if (minBtn) minBtn.onclick = () => {
+        leaveFullscreen();
         win.style.display = "none";
         renderTaskbarApps();
+        // 最大化窗口最小化后任务栏要回到原来的窄条，否则会一直保持满宽 dock
+        syncMaximizedState();
     };
     if (maxBtn) maxBtn.onclick = () => {
+        leaveFullscreen();
         win.classList.toggle("maximized");
         syncMaximizedState();
         bringWindowToTop(win);
@@ -1265,7 +1312,9 @@ function syncTimeFrameTheme() {
 
 function positionTimePanel() {
     const panel = document.getElementById("timePanel");
-    const anchor = document.getElementById("time");
+    const anchor = document.documentElement.dataset.wgMode === "3"
+        ? document.querySelector(".wg-statusbar-time")
+        : document.getElementById("time");
     if (!panel || !anchor || panel.hidden) return;
     positionPopupNear(panel, anchor, 14);
 }
@@ -1886,6 +1935,8 @@ window.onload = () => {
             if (menu) menu.style.display = "none";
             hideContextMenu();
             renderTaskbarApps();
+            // 全部最小化后已经没有最大化窗口占着底部，任务栏收回窄条
+            syncMaximizedState();
         };
     }
 
@@ -1946,7 +1997,12 @@ function applyStartupParams() {
         return;
     }
     const win = document.querySelector(`.app-window[data-id="${startupAppId}"]`);
-    if (!win || startupAppId === "run") return; // 「运行」自己已经按小窗居中，不要再放大
+    if (!win || startupAppId === "run") return;
+    if (document.documentElement.dataset.wgMode === "3") {
+        bringWindowToTop(win);
+        syncMaximizedState();
+        return;
+    }
     // 覆盖 openApp 里默认的 left/top 100px，并把尺寸放大到视口的七成多
     const vw = window.innerWidth;
     const vh = window.innerHeight;
