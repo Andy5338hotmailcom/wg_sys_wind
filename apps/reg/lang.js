@@ -73,7 +73,14 @@ window.WG_LANG["zh-cn"] = {
     taskbarTimeOptSeconds: "显示秒",
     taskbarTimeOptNoSeconds: "不显示秒",
     taskbarTimeTip: "1 显示秒，0 不显示秒；其他值按显示秒处理。保存后立即生效。",
-    taskbarTimeSavedMsg: "任务栏时钟设置已保存。"
+    taskbarTimeSavedMsg: "任务栏时钟设置已保存。",
+    modeTitle: "🖥️ 设备模式 (WG_mode)",
+    modeOptDesktop: "桌面 (0)",
+    modeOptTablet: "平板 (3)",
+    modeTip: "0 桌面布局，3 平板布局；其他值按桌面处理。保存后重新载入桌面生效。",
+    modeSavedMsg: "设备模式已保存，重新载入桌面后生效。",
+    modeInvalidTitle: "设备模式无效",
+    modeInvalidMsg: "WG_mode 只能是 0（桌面）或 3（平板）。"
 };
 
 window.WG_LANG["en-us"] = {
@@ -145,7 +152,14 @@ window.WG_LANG["en-us"] = {
     taskbarTimeOptSeconds: "Show seconds",
     taskbarTimeOptNoSeconds: "Hide seconds",
     taskbarTimeTip: "1 shows seconds, 0 hides them; any other value is treated as 1. Takes effect immediately after saving.",
-    taskbarTimeSavedMsg: "Taskbar clock setting saved."
+    taskbarTimeSavedMsg: "Taskbar clock setting saved.",
+    modeTitle: "🖥️ Device mode (WG_mode)",
+    modeOptDesktop: "Desktop (0)",
+    modeOptTablet: "Tablet (3)",
+    modeTip: "0 uses the desktop layout, 3 the tablet layout; any other value is treated as 0. Takes effect after the desktop reloads.",
+    modeSavedMsg: "Device mode saved. It takes effect after the desktop reloads.",
+    modeInvalidTitle: "Invalid device mode",
+    modeInvalidMsg: "WG_mode must be 0 (desktop) or 3 (tablet)."
 };
 
 window.WG_LANG["en-xa"] = {
@@ -212,5 +226,12 @@ window.WG_LANG["en-xa"] = {
     clearDesktopMsg: "[clearDesktopMsg][Άгė ŷõǚ şǜґê ỳõü ωằπţ țø ċłéὰг тħîš?]",
 
     langInvalidTitle: "[langInvalidTitle][Ïńνǻŀǐd ļ𐓚лĝǚăĝė]",
-    langInvalidMsg: "[langInvalidMsg][Íпνãļįd ľᾃйǧū𐓘ǧéшꞡ_ļẚлĝ ṁǚƨţ ɓэ ᶎђ-ḉл, ĕñ-ùş ōґ ęŉ-xặ.]"
+    langInvalidMsg: "[langInvalidMsg][Íпνãļįd ľᾃйǧū𐓘ǧéшꞡ_ļẚлĝ ṁǚƨţ ɓэ ᶎђ-ḉл, ĕñ-ùş ōґ ęŉ-xặ.]",
+    modeTitle: "[modeTitle][🖥️ Ðëνïĉê ₥øđḗ (ẄǴ_₥ōđé)]",
+    modeOptDesktop: "[modeOptDesktop][Ðêšķтõр (0)]",
+    modeOptTablet: "[modeOptTablet][Ţᾷɓłẽŧ (3)]",
+    modeTip: "[modeTip][0 ûšéŝ ţнë đěşκтőр ļᾴŷøūт, 3 ţḫê ţắᵬļęт ļẳŷōũţ; ãйŷ őтнěř νᾱļūê îş ţŕệᾴтěđ åŝ 0. Ţᾷќĕš êƒƒêĉŧ ᾱƒţĕŕ ţђẽ đèŝķтøþ ґèļōᾳđş.]",
+    modeSavedMsg: "[modeSavedMsg][Ðêνĭċê ₥õđẽ śᾴνêđ. Ïŧ ţᾴķêš ěƒƒêĉт ᾶƒŧêŕ ţħê đéšķŧōр ґělōẚđŝ.]",
+    modeInvalidTitle: "[modeInvalidTitle][Ïńνᾱŀĩð đęνἰĉē ₥ōđĕ]",
+    modeInvalidMsg: "[modeInvalidMsg][ẄǴ_₥ōđē мǚşť ɓê 0 (đêšķтōþ) ōґ 3 (ţᾴᵬļéт).]"
 };

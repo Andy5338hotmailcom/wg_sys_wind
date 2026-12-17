@@ -203,6 +203,20 @@
         </div>
         <div class="tip" data-wg-i18n="taskbarTimeTip">1 显示秒，0 不显示秒；其他值按显示秒处理。保存后立即生效。</div>
     </div>
+
+    <!-- 8. 设备模式 WG_mode -->
+    <div class="section">
+        <h4 data-wg-i18n="modeTitle">🖥️ 设备模式 (WG_mode)</h4>
+        <select id="WG_mode">
+            <option value="0" data-wg-i18n="modeOptDesktop">桌面 (0)</option>
+            <option value="3" data-wg-i18n="modeOptTablet">平板 (3)</option>
+        </select>
+        <div class="btn-row">
+            <button onclick="saveMode()" data-wg-i18n="btnSave">💾 保存</button>
+            <button class="gray" onclick="loadMode()" data-wg-i18n="btnLoad">📂 读取</button>
+        </div>
+        <div class="tip" data-wg-i18n="modeTip">0 桌面布局，3 平板布局；其他值按桌面处理。保存后重新载入桌面生效。</div>
+    </div>
 </div>
 
 <script>
@@ -384,6 +398,25 @@
         await WGUI.alert({ title: T("saveOkTitle"), message: T("taskbarTimeSavedMsg"), type: "success" });
     }
 
+    // 设备模式 WG_mode：0 桌面，3 平板，其余按桌面
+    function readMode() {
+        const v = localStorage.getItem("WG_mode");
+        return v === "3" ? "3" : "0";
+    }
+    function loadMode() {
+        document.getElementById("WG_mode").value = readMode();
+    }
+    async function saveMode() {
+        const value = document.getElementById("WG_mode").value;
+        if (value !== "0" && value !== "3") {
+            await WGUI.alert({ title: T("modeInvalidTitle"), message: T("modeInvalidMsg"), type: "warning" });
+            return;
+        }
+        localStorage.setItem("WG_mode", value);
+        parent.postMessage({ action: "mode-change", mode: value }, "*");
+        await WGUI.alert({ title: T("saveOkTitle"), message: T("modeSavedMsg"), type: "success" });
+    }
+
     window.onload = () => {
         loadThemeColor();
         loadDesktopWallpaper();
@@ -393,6 +426,7 @@
         loadDesktop();
         loadLang();
         loadTaskbarTime();
+        loadMode();
     };
 </script>
 </body>
