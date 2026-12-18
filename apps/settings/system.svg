@@ -1,7 +1,18 @@
-<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#8a8a8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="2.5" y="4" width="19" height="12.5" rx="1.6"/>
-  <path d="M8.5 20.5h7"/>
-  <path d="M12 16.5v4"/>
-  <circle cx="12" cy="10.25" r="2.4"/>
-  <path d="M12 6.6v1.1M12 12.8v1.1M8.4 10.25h1.1M14.5 10.25h1.1"/>
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sysCircle" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#AD7EDC"/>
+      <stop offset="0.35" stop-color="#AD7EDC"/>
+      <stop offset="1" stop-color="#706AE4"/>
+    </linearGradient>
+    <mask id="sysBezel">
+      <rect x="0" y="0" width="32" height="32" fill="#000000"/>
+      <rect x="4.6" y="6.6" width="22.8" height="14.4" rx="2.2" fill="#FFFFFF"/>
+      <rect x="6.4" y="8.4" width="19.2" height="10.8" rx="1.1" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="16" cy="16" r="15" fill="url(#sysCircle)"/>
+  <rect x="0" y="0" width="32" height="32" fill="#FFFFFF" mask="url(#sysBezel)"/>
+  <path d="M14.1 20.9 L17.9 20.9 L18.7 22.7 L13.3 22.7 Z" fill="#FFFFFF"/>
+  <rect x="10" y="22.7" width="12" height="2.5" rx="1.25" fill="#FFFFFF"/>
 </svg>
