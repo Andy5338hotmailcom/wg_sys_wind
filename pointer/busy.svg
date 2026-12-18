@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 忙碌转圈：蓝色渐变残环，1 秒一圈，热点居中 (16,16) -->
+  <defs>
+    <linearGradient id="spinGrad" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0078D4" stop-opacity="1"/>
+      <stop offset="0.55" stop-color="#0078D4" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#0078D4" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <circle cx="16" cy="16" r="9.2" fill="none"
+          stroke="url(#spinGrad)" stroke-width="3" stroke-linecap="round"
+          stroke-dasharray="40 18" transform="rotate(-45 16 16)">
+    <animateTransform attributeName="transform"
+                      type="rotate"
+                      from="-45 16 16"
+                      to="315 16 16"
+                      dur="1s"
+                      repeatCount="indefinite"/>
+  </circle>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 横向调整大小：左右双向箭头 -->
+  <g fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2.6 16 L8.2 11.6 L8.2 14.7 L23.8 14.7 L23.8 11.6 L29.4 16 L23.8 20.4 L23.8 17.3 L8.2 17.3 L8.2 20.4 Z"/>
+  </g>
+</svg>

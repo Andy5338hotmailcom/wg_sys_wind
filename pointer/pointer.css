@@ -1,0 +1,23 @@
+/* 自定义指针：变量 + 工具类，热点写在 url 后面的两个数字 */
+:root {
+    --wg-cursor-arrow: url("./arrow.svg") 7 3, default;
+    --wg-cursor-link: url("./link.svg") 10 3, pointer;
+    --wg-cursor-text: url("./text.svg") 16 16, text;
+    --wg-cursor-busy: url("./busy.svg") 16 16, wait;
+    --wg-cursor-move: url("./move.svg") 16 16, move;
+    --wg-cursor-notallowed: url("./notallowed.svg") 16 16, not-allowed;
+    --wg-cursor-crosshair: url("./crosshair.svg") 16 16, crosshair;
+    --wg-cursor-ew: url("./ew-resize.svg") 16 16, ew-resize;
+    --wg-cursor-ns: url("./ns-resize.svg") 16 16, ns-resize;
+}
+
+.wg-cursor-arrow { cursor: var(--wg-cursor-arrow); }
+.wg-cursor-link { cursor: var(--wg-cursor-link); }
+.wg-cursor-text { cursor: var(--wg-cursor-text); }
+.wg-cursor-busy,
+.wg-cursor-busy * { cursor: var(--wg-cursor-busy); }
+.wg-cursor-move { cursor: var(--wg-cursor-move); }
+.wg-cursor-notallowed { cursor: var(--wg-cursor-notallowed); }
+.wg-cursor-crosshair { cursor: var(--wg-cursor-crosshair); }
+.wg-cursor-ew { cursor: var(--wg-cursor-ew); }
+.wg-cursor-ns { cursor: var(--wg-cursor-ns); }
