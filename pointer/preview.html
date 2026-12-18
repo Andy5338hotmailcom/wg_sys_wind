@@ -5,161 +5,159 @@
     <title>指针预览</title>
     <link rel="stylesheet" href="pointer.css">
     <style>
-        body {
-            margin: 0;
-            padding: 32px 36px 44px;
-            font-family: "Microsoft YaHei", sans-serif;
-            background: #f3f3f3;
-            color: #1b1b1b;
-        }
-        h1 {
-            font-size: 18px;
-            margin: 0 0 6px;
-        }
-        .sub {
-            font-size: 12px;
-            color: #777;
-            margin-bottom: 24px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 18px;
-        }
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 14px 16px 12px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-        }
-        .card h2 {
-            font-size: 13px;
-            font-weight: 600;
-            margin: 0 0 10px;
-            color: #444;
-        }
-        .stages {
-            display: flex;
-            gap: 8px;
-        }
-        .stage {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 84px;
-            border-radius: 8px;
-            background: #ececec;
-        }
-        .stage.dark {
-            background: #232323;
-        }
-        .stage img {
-            width: 52px;
-            height: 52px;
-        }
-        .note {
-            margin-top: 8px;
-            font-size: 11px;
-            color: #909090;
-        }
-        .tail {
-            margin-top: 26px;
-            font-size: 12px;
-            color: #666;
-            line-height: 1.9;
-        }
+        body { margin: 0; padding: 32px 36px 44px; font-family: "Microsoft YaHei", sans-serif; background: #f3f3f3; color: #1b1b1b; }
+        h1 { font-size: 18px; margin: 0 0 6px; }
+        .sub { font-size: 12px; color: #777; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+        .card { background: #fff; border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+        .card h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: #444; }
+        .stages { display: flex; gap: 8px; }
+        .stage { flex: 1; display: flex; align-items: center; justify-content: center; height: 84px; border-radius: 8px; background: #ececec; }
+        .stage.dark { background: #232323; }
+        .stage img { width: 48px; height: 48px; image-rendering: auto; }
+        .note { margin-top: 8px; font-size: 11px; color: #909090; }
+        .tail { margin-top: 26px; font-size: 12px; color: #666; line-height: 1.9; }
     </style>
 </head>
 <body>
     <h1>自定义指针预览</h1>
-    <div class="sub">左边浅底、右边深底；格子里的图会动（转圈那项），把鼠标移进格子才是真实指针效果。</div>
+    <div class="sub">左边浅底、右边深底。白填充 + 黑描边这套在两种底色上都读得出来，所以只用一套。把鼠标移进格子才是真实指针效果。</div>
 
     <div class="grid">
         <div class="card">
             <h2>arrow · 默认</h2>
             <div class="stages">
-                <div class="stage wg-cursor-arrow"><img src="arrow.svg" alt=""></div>
-                <div class="stage dark wg-cursor-arrow"><img src="arrow.svg" alt=""></div>
+                <div class="stage wg-cursor-arrow"><img src="cur/arrow.png" alt=""></div>
+                <div class="stage dark wg-cursor-arrow"><img src="cur/arrow.png" alt=""></div>
             </div>
-            <div class="note">热点 7, 3</div>
+            <div class="note">热点 3, 9</div>
         </div>
-
         <div class="card">
             <h2>link · 可点击</h2>
             <div class="stages">
-                <div class="stage wg-cursor-link"><img src="link.svg" alt=""></div>
-                <div class="stage dark wg-cursor-link"><img src="link.svg" alt=""></div>
+                <div class="stage wg-cursor-link"><img src="cur/link.png" alt=""></div>
+                <div class="stage dark wg-cursor-link"><img src="cur/link.png" alt=""></div>
             </div>
-            <div class="note">热点 10, 3</div>
+            <div class="note">热点 12.3, 7</div>
         </div>
-
         <div class="card">
             <h2>text · 文本</h2>
             <div class="stages">
-                <div class="stage wg-cursor-text"><img src="text.svg" alt=""></div>
-                <div class="stage dark wg-cursor-text"><img src="text.svg" alt=""></div>
+                <div class="stage wg-cursor-text"><img src="cur/text.png" alt=""></div>
+                <div class="stage dark wg-cursor-text"><img src="cur/text.png" alt=""></div>
             </div>
-            <div class="note">热点 16, 16</div>
+            <div class="note">热点 15.7, 15.7</div>
         </div>
-
         <div class="card">
-            <h2>busy · 忙碌</h2>
+            <h2>busy · 忙碌（1 秒一圈）</h2>
             <div class="stages">
                 <div class="stage wg-cursor-busy"><img src="busy.svg" alt=""></div>
                 <div class="stage dark wg-cursor-busy"><img src="busy.svg" alt=""></div>
             </div>
-            <div class="note">热点 16, 16 · 1 秒一圈</div>
-        </div>
-
-        <div class="card">
-            <h2>move · 可移动</h2>
-            <div class="stages">
-                <div class="stage wg-cursor-move"><img src="move.svg" alt=""></div>
-                <div class="stage dark wg-cursor-move"><img src="move.svg" alt=""></div>
-            </div>
             <div class="note">热点 16, 16</div>
         </div>
-
+        <div class="card">
+            <h2>help · 帮助</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-help"><img src="cur/help.png" alt=""></div>
+                <div class="stage dark wg-cursor-help"><img src="cur/help.png" alt=""></div>
+            </div>
+            <div class="note">热点 3, 9</div>
+        </div>
         <div class="card">
             <h2>notallowed · 禁止</h2>
             <div class="stages">
-                <div class="stage wg-cursor-notallowed"><img src="notallowed.svg" alt=""></div>
-                <div class="stage dark wg-cursor-notallowed"><img src="notallowed.svg" alt=""></div>
+                <div class="stage wg-cursor-notallowed"><img src="cur/notallowed.png" alt=""></div>
+                <div class="stage dark wg-cursor-notallowed"><img src="cur/notallowed.png" alt=""></div>
             </div>
-            <div class="note">热点 16, 16</div>
+            <div class="note">热点 15.7, 15.7</div>
         </div>
-
         <div class="card">
             <h2>crosshair · 十字</h2>
             <div class="stages">
-                <div class="stage wg-cursor-crosshair"><img src="crosshair.svg" alt=""></div>
-                <div class="stage dark wg-cursor-crosshair"><img src="crosshair.svg" alt=""></div>
+                <div class="stage wg-cursor-crosshair"><img src="cur/crosshair.png" alt=""></div>
+                <div class="stage dark wg-cursor-crosshair"><img src="cur/crosshair.png" alt=""></div>
             </div>
-            <div class="note">热点 16, 16</div>
+            <div class="note">热点 15.7, 15.7</div>
         </div>
-
         <div class="card">
-            <h2>ew-resize · 横向拉伸</h2>
+            <h2>move · 四向移动</h2>
             <div class="stages">
-                <div class="stage wg-cursor-ew"><img src="ew-resize.svg" alt=""></div>
-                <div class="stage dark wg-cursor-ew"><img src="ew-resize.svg" alt=""></div>
+                <div class="stage wg-cursor-move"><img src="cur/move.png" alt=""></div>
+                <div class="stage dark wg-cursor-move"><img src="cur/move.png" alt=""></div>
             </div>
-            <div class="note">热点 16, 16</div>
+            <div class="note">热点 15.7, 15.7</div>
         </div>
-
         <div class="card">
-            <h2>ns-resize · 纵向拉伸</h2>
+            <h2>ew · 横向拉伸</h2>
             <div class="stages">
-                <div class="stage wg-cursor-ns"><img src="ns-resize.svg" alt=""></div>
-                <div class="stage dark wg-cursor-ns"><img src="ns-resize.svg" alt=""></div>
+                <div class="stage wg-cursor-ew"><img src="cur/ew.png" alt=""></div>
+                <div class="stage dark wg-cursor-ew"><img src="cur/ew.png" alt=""></div>
             </div>
-            <div class="note">热点 16, 16</div>
+            <div class="note">热点 15.7, 15.7</div>
+        </div>
+        <div class="card">
+            <h2>ns · 纵向拉伸</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-ns"><img src="cur/ns.png" alt=""></div>
+                <div class="stage dark wg-cursor-ns"><img src="cur/ns.png" alt=""></div>
+            </div>
+            <div class="note">热点 15.7, 15.7</div>
+        </div>
+        <div class="card">
+            <h2>nwse · 斜向 1（↖↘）</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-nwse"><img src="cur/nwse.png" alt=""></div>
+                <div class="stage dark wg-cursor-nwse"><img src="cur/nwse.png" alt=""></div>
+            </div>
+            <div class="note">热点 15.7, 15.7</div>
+        </div>
+        <div class="card">
+            <h2>nesw · 斜向 2（↗↙）</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-nesw"><img src="cur/nesw.png" alt=""></div>
+                <div class="stage dark wg-cursor-nesw"><img src="cur/nesw.png" alt=""></div>
+            </div>
+            <div class="note">热点 15.7, 15.7</div>
+        </div>
+        <div class="card">
+            <h2>pen · 手写</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-pen"><img src="cur/pen.png" alt=""></div>
+                <div class="stage dark wg-cursor-pen"><img src="cur/pen.png" alt=""></div>
+            </div>
+            <div class="note">热点 5, 7</div>
+        </div>
+        <div class="card">
+            <h2>person · 人员</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-person"><img src="cur/person.png" alt=""></div>
+                <div class="stage dark wg-cursor-person"><img src="cur/person.png" alt=""></div>
+            </div>
+            <div class="note">热点 10.3, 7</div>
+        </div>
+        <div class="card">
+            <h2>pin · 固定</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-pin"><img src="cur/pin.png" alt=""></div>
+                <div class="stage dark wg-cursor-pin"><img src="cur/pin.png" alt=""></div>
+            </div>
+            <div class="note">热点 10.3, 7</div>
+        </div>
+        <div class="card">
+            <h2>up · 上箭头 / 备选</h2>
+            <div class="stages">
+                <div class="stage wg-cursor-up"><img src="cur/up.png" alt=""></div>
+                <div class="stage dark wg-cursor-up"><img src="cur/up.png" alt=""></div>
+            </div>
+            <div class="note">热点 16, 4</div>
         </div>
     </div>
 
     <div class="tail">
-        CSS cursor 只取第一帧，busy 的转圈在指针上不会动；要让指针真转，得用跟随 pointermove 的固定定位图层，那个图层里 SMIL 动画生效。做法见 README。
+        位图取自 pointer/cur/（96×96，来自你下载的 .cur），图层里按 32px 显示，高分屏下是 3 倍像素所以不糊；
+        CSS cursor 兜底用的是 cur/32/ 里的 32px 版本。<br>
+        busy 的转圈仍然是 SVG 动画——PNG 转不起来，而 CSS cursor 也只取第一帧。
     </div>
 </body>
 </html>

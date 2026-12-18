@@ -1,14 +1,22 @@
-/* 自定义指针：变量 + 工具类，热点写在 url 后面的两个数字 */
+/* 自定义指针：变量 + 工具类，热点写在 url 后面的两个数字
+   位图来自 pointer/cur/32/（32px 版，CSS cursor 用），96px 版留给自绘图层 */
 :root {
-    --wg-cursor-arrow: url("./arrow.svg") 7 3, default;
-    --wg-cursor-link: url("./link.svg") 10 3, pointer;
-    --wg-cursor-text: url("./text.svg") 16 16, text;
+    --wg-cursor-arrow: url("./cur/32/arrow.png") 3 9, default;
+    --wg-cursor-link: url("./cur/32/link.png") 12 7, pointer;
+    --wg-cursor-text: url("./cur/32/text.png") 16 16, text;
     --wg-cursor-busy: url("./busy.svg") 16 16, wait;
-    --wg-cursor-move: url("./move.svg") 16 16, move;
-    --wg-cursor-notallowed: url("./notallowed.svg") 16 16, not-allowed;
-    --wg-cursor-crosshair: url("./crosshair.svg") 16 16, crosshair;
-    --wg-cursor-ew: url("./ew-resize.svg") 16 16, ew-resize;
-    --wg-cursor-ns: url("./ns-resize.svg") 16 16, ns-resize;
+    --wg-cursor-help: url("./cur/32/help.png") 3 9, help;
+    --wg-cursor-move: url("./cur/32/move.png") 16 16, move;
+    --wg-cursor-notallowed: url("./cur/32/notallowed.png") 16 16, not-allowed;
+    --wg-cursor-crosshair: url("./cur/32/crosshair.png") 16 16, crosshair;
+    --wg-cursor-ew: url("./cur/32/ew.png") 16 16, ew-resize;
+    --wg-cursor-ns: url("./cur/32/ns.png") 16 16, ns-resize;
+    --wg-cursor-nwse: url("./cur/32/nwse.png") 16 16, nwse-resize;
+    --wg-cursor-nesw: url("./cur/32/nesw.png") 16 16, nesw-resize;
+    --wg-cursor-pen: url("./cur/32/pen.png") 5 7, crosshair;
+    --wg-cursor-person: url("./cur/32/person.png") 10 7, pointer;
+    --wg-cursor-pin: url("./cur/32/pin.png") 10 7, pointer;
+    --wg-cursor-up: url("./cur/32/up.png") 16 4, default;
 }
 
 .wg-cursor-arrow { cursor: var(--wg-cursor-arrow); }
@@ -16,8 +24,15 @@
 .wg-cursor-text { cursor: var(--wg-cursor-text); }
 .wg-cursor-busy,
 .wg-cursor-busy * { cursor: var(--wg-cursor-busy); }
+.wg-cursor-help { cursor: var(--wg-cursor-help); }
 .wg-cursor-move { cursor: var(--wg-cursor-move); }
 .wg-cursor-notallowed { cursor: var(--wg-cursor-notallowed); }
 .wg-cursor-crosshair { cursor: var(--wg-cursor-crosshair); }
 .wg-cursor-ew { cursor: var(--wg-cursor-ew); }
 .wg-cursor-ns { cursor: var(--wg-cursor-ns); }
+.wg-cursor-nwse { cursor: var(--wg-cursor-nwse); }
+.wg-cursor-nesw { cursor: var(--wg-cursor-nesw); }
+.wg-cursor-pen { cursor: var(--wg-cursor-pen); }
+.wg-cursor-person { cursor: var(--wg-cursor-person); }
+.wg-cursor-pin { cursor: var(--wg-cursor-pin); }
+.wg-cursor-up { cursor: var(--wg-cursor-up); }

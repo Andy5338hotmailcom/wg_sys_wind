@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>自绘指针演示</title>
+    <link rel="stylesheet" href="pointer.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 36px 40px;
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f4f6;
+            color: #1b1b1b;
+            line-height: 1.7;
+        }
+        h1 { font-size: 18px; margin: 0 0 4px; }
+        .sub { font-size: 12px; color: #888; margin-bottom: 24px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+            font-size: 13px;
+        }
+        .box b { display: block; margin-bottom: 8px; font-size: 13px; }
+        .box span { color: #999; font-size: 12px; }
+        button, .fake-link {
+            font: inherit;
+            font-size: 13px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid #d5d5dc;
+            background: #fff;
+            color: #1b1b1b;
+            cursor: default;
+            margin-right: 8px;
+        }
+        .fake-link { color: #2563eb; border-color: #cfe0ff; background: #f4f8ff; text-decoration: none; display: inline-block; }
+        input[type="text"] {
+            font: inherit;
+            font-size: 13px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #d5d5dc;
+            width: 100%;
+        }
+        .dark {
+            background: #1d1d1f;
+            color: #eee;
+        }
+        .dark button { background: #2a2a2d; color: #eee; border-color: #3a3a3f; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .hint { font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+    <h1>自绘指针演示</h1>
+    <div class="sub">系统指针已隐藏，页面上这个箭头是 DOM 图层画的；转圈是真的 SVG 动画。</div>
+
+    <div class="grid">
+        <div class="box">
+            <b>按钮 → 手型</b>
+            <button type="button">普通按钮</button>
+            <span>语义自动判定</span>
+        </div>
+        <div class="box">
+            <b>链接 → 手型</b>
+            <a class="fake-link" href="#demo">这是一个链接</a>
+        </div>
+        <div class="box">
+            <b>输入框 → I 形</b>
+            <input type="text" placeholder="点进来试试">
+        </div>
+        <div class="box">
+            <b>禁用 → 禁止</b>
+            <button type="button" disabled>禁用按钮</button>
+        </div>
+        <div class="box">
+            <b>data-cursor 指定</b>
+            <button type="button" data-cursor="move">移动</button>
+            <button type="button" data-cursor="crosshair">十字</button>
+            <button type="button" data-cursor="ew">横向</button>
+            <button type="button" data-cursor="ns">纵向</button>
+        </div>
+        <div class="box">
+            <b>忙碌状态</b>
+            <div class="row">
+                <button type="button" onclick="WGCursor.busy(true)">开始转圈</button>
+                <button type="button" onclick="WGCursor.busy(false)">停止</button>
+            </div>
+            <span>WGCursor.busy(true)</span>
+        </div>
+    </div>
+
+    <div class="box dark">
+        <b>深色底也能看清</b>
+        <button type="button">按钮</button>
+        <button type="button" data-cursor="notallowed">禁止</button>
+        <span style="color:#888">浅色模式：白填充 + 深描边</span>
+    </div>
+
+    <div class="box" style="margin-top:16px">
+        <b>底色切换（同一套指针）</b>
+        <div class="row">
+            <button type="button" onclick="setTheme('light')">浅色底</button>
+            <button type="button" onclick="setTheme('dark')">深色底</button>
+        </div>
+        <span>白填充 + 黑描边，两种底色都读得出来，不需要另出深色版</span>
+    </div>
+
+    <div class="box" style="margin-top:16px">
+        <b>data-cursor 全量</b>
+        <div class="row">
+            <button type="button" data-cursor="help">帮助</button>
+            <button type="button" data-cursor="pen">手写</button>
+            <button type="button" data-cursor="nwse">斜向 1</button>
+            <button type="button" data-cursor="nesw">斜向 2</button>
+            <button type="button" data-cursor="person">人员</button>
+            <button type="button" data-cursor="pin">固定</button>
+            <button type="button" data-cursor="up">上箭头</button>
+        </div>
+    </div>
+
+    <script>
+        function setTheme(name) {
+            document.body.style.background = name === "dark" ? "#1d1d1f" : "#f4f4f6";
+            document.body.style.color = name === "dark" ? "#eee" : "#1b1b1b";
+        }
+    </script>
+
+    <p class="hint" style="margin-top:22px">
+        忙碌状态走动时也能保持转圈；离开窗口或切到别的程序，指针图层会自动藏起来，不会留下一个僵在原地的箭头。
+    </p>
+
+    <script src="cursor.js" defer></script>
+</body>
+</html>
