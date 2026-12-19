@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wildgoose OS - 登录</title>
+    <link rel="stylesheet" href="pointer/pointer.css">
+    <script src="pointer/cursor.js" defer></script>
     <style>
         * {
             margin: 0;
@@ -25,6 +27,7 @@
             overflow: hidden;
             position: relative;
             color: white;
+            cursor: var(--wg-cursor-arrow);
         }
 
         .lock-screen {
@@ -40,7 +43,7 @@
             background: rgba(0, 0, 0, 0.18);
             color: inherit;
             font: inherit;
-            cursor: pointer;
+            cursor: var(--wg-cursor-link);
             text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
             transition: opacity 0.35s ease, visibility 0.35s ease;
             touch-action: none;
@@ -135,6 +138,7 @@
             font-size: 15px;
             outline: none;
             display: none; /* 默认隐藏 */
+            cursor: var(--wg-cursor-text);
         }
 
         .login-btn {
@@ -146,7 +150,7 @@
             color: #0d1117;
             font-size: 14px;
             font-weight: 500;
-            cursor: pointer;
+            cursor: var(--wg-cursor-link);
             transition: background 0.2s;
         }
 
@@ -172,7 +176,7 @@
             backdrop-filter: blur(6px);
             color: white;
             font-size: 18px;
-            cursor: pointer;
+            cursor: var(--wg-cursor-link);
             transition: background 0.2s;
             display: flex;
             align-items: center;
@@ -280,19 +284,12 @@
         function login() {
             const savedHash = localStorage.getItem("wg_login_hash");
             const inputVal = document.getElementById("passwordInput").value;
+            const passed = !savedHash || hash(inputVal) === savedHash;
 
-            // 无密码 → 直接进
-            if (!savedHash) {
-                location.href = "loginwait.html";
-                return;
-            }
+            // 验证通过、跳转前就切成忙碌指针，交接给 loginwait.html
+            if (passed && window.WGCursor) WGCursor.busy(true);
 
-            // 有密码 → 验证
-            if (hash(inputVal) === savedHash) {
-                location.href = "loginwait.html";
-            } else {
-                location.href = "passworderror.html";
-            }
+            location.href = passed ? "loginwait.html" : "passworderror.html";
         }
 
         // 重启
