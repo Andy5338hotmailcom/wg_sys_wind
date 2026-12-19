@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>正在登录 Wildgoose OS</title>
+    <link rel="stylesheet" href="pointer/pointer.css">
+    <script src="pointer/cursor.js" defer></script>
     <style>
         * {
             margin: 0;
@@ -24,6 +26,7 @@
             gap: 30px;
             color: white;
             font-family: "Microsoft YaHei", sans-serif;
+            cursor: var(--wg-cursor-busy);
         }
 
             /* 半透明遮罩，让文字更清晰 */
@@ -104,6 +107,18 @@
     <div class="tip">Wildgoose OS 正在启动...</div>
 
     <script>
+        // 整个页面就是「正在登录」，指针一进来就是忙碌转圈
+        (function () {
+            var startBusy = function () {
+                if (window.WGCursor) window.WGCursor.busy(true);
+            };
+            if (window.WGCursor) {
+                startBusy();
+            } else {
+                window.addEventListener("load", startBusy);
+            }
+        })();
+
         // 等待 8 秒 → 平滑跳转到桌面
         setTimeout(() => {
             window.location.replace("desktop.html");
