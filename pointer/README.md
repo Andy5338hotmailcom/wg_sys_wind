@@ -91,9 +91,28 @@ cursor: url("pointer/cur/32/arrow.png") 3 9, default;
 - `busy` 没有对应 `.cur`，沿用之前的 SVG 蓝弧，1 秒一圈。
 - 想加光标：把 32px 与 96px 两版放进 `cur/` 与 `cur/32/`，在 `cursor.js` 的 `CFG` 里加一行（`file` 指向 96px 版，`hx/hy` 是 ÷3 后的热点），再在 `pointer.css` 补一个变量。
 
-## iframe 说明
+## iframe / 应用窗口
 
-`cursor.js` 只作用于当前文档。桌面上的应用窗口是 iframe，里面的页面要自己引一次 `cursor.js`，否则鼠标进到应用里指针会突然变回系统箭头。
+**`file://` 直接双击打开时，父文档读不到 iframe 的文档**（每个文件都是 `origin: null`，控制台会报 `Blocked a frame with origin "null"`）。所以网页版走的是「应用页面自己引、父文档让位」这条：
+
+应用页面（`apps/**`、`setup/**` 以及 `wifi/bluetooth/time/startmenu/logout/restart/shutdown/passworderror` 共 68 个页面）已经批量加好：
+
+```html
+<link rel="stylesheet" href="../../pointer/pointer.css">
+<script src="../../pointer/cursor.js" defer></script>
+```
+
+父文档检测到 iframe 文档带 `data-wg-cursor-self` 就只隐藏自己的图层、不再重复画；读不到（file:// 或跨源）时同样让位。新增应用页面记得照样加这两行，路径按目录深度写。
+
+跑在 HTTP 服务上（`wg_main` 的 `https://wg.local`）时这套逻辑同样成立，不需要改任何东西。
+
+### 排障
+
+```js
+WGCursor.frames()
+```
+
+每个 iframe 返回 `父接管` / `子自绘` / `跨源，读不到` / `文档未就绪`。file:// 下看到 `跨源，读不到` 是正常的，靠子页面自绘就行。
 
 ## 尺寸
 
